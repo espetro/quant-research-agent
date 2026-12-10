@@ -1,0 +1,58 @@
+{
+  "data_source": "alpaca-cache",
+  "sigma": 0.02,
+  "seeds": 5,
+  "interpretation": "Equity adaptation of TraderBench's noisy stress transform; not the published benchmark score.",
+  "rounds": [
+    {
+      "round": 1,
+      "baseline_sharpe": 0.0365,
+      "baseline_win_rate": 0.4897,
+      "noisy_mean_sharpe": -0.0402,
+      "noisy_worst_sharpe": -0.4246,
+      "sharpe_degradation": 0.0767,
+      "noisy_mean_win_rate": 0.4995,
+      "positive_noise_share": 0.4
+    },
+    {
+      "round": 2,
+      "baseline_sharpe": 0.0856,
+      "baseline_win_rate": 0.5013,
+      "noisy_mean_sharpe": -0.0168,
+      "noisy_worst_sharpe": -0.4192,
+      "sharpe_degradation": 0.1024,
+      "noisy_mean_win_rate": 0.4993,
+      "positive_noise_share": 0.6
+    },
+    {
+      "round": 3,
+      "baseline_sharpe": 0.1852,
+      "baseline_win_rate": 0.5175,
+      "noisy_mean_sharpe": -0.228,
+      "noisy_worst_sharpe": -1.3397,
+      "sharpe_degradation": 0.4132,
+      "noisy_mean_win_rate": 0.5004,
+      "positive_noise_share": 0.4
+    },
+    {
+      "round": 4,
+      "baseline_sharpe": 0.4098,
+      "baseline_win_rate": 0.5261,
+      "noisy_mean_sharpe": 0.1485,
+      "noisy_worst_sharpe": -0.1556,
+      "sharpe_degradation": 0.2613,
+      "noisy_mean_win_rate": 0.4991,
+      "positive_noise_share": 0.6
+    },
+    {
+      "round": 5,
+      "baseline_sharpe": 0.6289,
+      "baseline_win_rate": 0.5373,
+      "noisy_mean_sharpe": -0.1569,
+      "noisy_worst_sharpe": -0.86,
+      "sharpe_degradation": 0.7858,
+      "noisy_mean_win_rate": 0.4923,
+      "positive_noise_share": 0.6
+    }
+  ]
+}

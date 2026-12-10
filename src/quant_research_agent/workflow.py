@@ -28,6 +28,7 @@ class WorkflowConfig:
     output_dir: str = "reports"
     memory_path: str = "lessons.json"
     offline: bool = False
+    data_source: str = "auto"
     demo_incident: bool = False
     cost_bps: float = 5.0
     alpaca_paper: bool = False
@@ -57,7 +58,10 @@ class QuantResearchWorkflow:
             memory_parent.mkdir(parents=True, exist_ok=True)
         tickers = cfg.tickers or DEFAULT_TICKERS
         prices, data_source = load_prices(
-            tickers=tickers, cache_dir=cfg.data_dir, offline=cfg.offline
+            tickers=tickers,
+            cache_dir=cfg.data_dir,
+            offline=cfg.offline,
+            data_source=cfg.data_source,
         )
         train_prices, oos_prices = split_train_oos(prices, cfg.train_end)
         memory = LessonsMemory(cfg.memory_path)
@@ -166,6 +170,7 @@ class QuantResearchWorkflow:
             "train_end": cfg.train_end,
             "rounds": cfg.rounds,
             "offline": cfg.offline,
+            "requested_data_source": cfg.data_source,
         }
         report = write_html_report(final_records, memory.entries, output, run_config)
         (output / "all_candidates.json").write_text(json.dumps(all_records, indent=2))

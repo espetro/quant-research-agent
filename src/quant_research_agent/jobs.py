@@ -103,6 +103,8 @@ class JobManager:
                 ),
                 tickers=request.get("tickers") or DEFAULT_TICKERS,
                 offline=bool(request.get("offline", True)),
+                data_source=str(request.get("data_source") or "auto"),
+                train_end=str(request.get("train_end") or "2021-12-31"),
                 demo_incident=bool(request.get("demo_incident", True)),
                 output_dir=str(output_dir),
                 memory_path=str(output_dir / "lessons.json"),

@@ -36,13 +36,14 @@ main{position:relative;max-width:1440px;margin:0 auto;padding:30px}h1{font-size:
         <div><label>Agent provider</label><select id="provider"><option value="offline">offline curriculum</option><option value="cauce">CAUCE / OpenRouter free</option><option value="openrouter">OpenRouter / Claude Haiku</option><option value="anthropic">Anthropic direct</option></select></div>
         <div><label>Model</label><input id="model" value="openrouter/free"></div>
       </div>
+      <div class="row"><div><label>Data source when offline data is unchecked</label><select id="dataSource"><option value="auto">auto / yfinance cache</option><option value="alpaca">Alpaca historical bars</option><option value="yfinance">yfinance</option><option value="synthetic">synthetic</option></select></div><div><label>Train end</label><input id="trainEnd" value="2023-12-31"></div></div>
       <div class="check"><input id="offline" type="checkbox" checked><span>offline deterministic curriculum + synthetic data</span></div>
       <div class="check"><input id="incident" type="checkbox" checked><span>plant a lookahead incident in round 1</span></div>
       <div class="check"><input id="alpaca" type="checkbox" checked><span>build Alpaca paper rebalance orders</span></div>
       <div class="check"><input id="submit" type="checkbox"><span>submit orders to paper account</span></div>
       <button id="run">Run research loop</button>
       <button class="secondary" id="refresh">Refresh current run</button>
-      <p class="small" style="margin-top:14px">Offline mode is the reproducible harness. Uncheck it for cached real market data. Alpaca submission is off unless explicitly selected.</p>
+      <p class="small" style="margin-top:14px">Offline mode is the reproducible harness. Uncheck it for real market data from the selected source. Alpaca submission is off unless explicitly selected.</p>
     </section>
 
     <section class="card flow">
@@ -89,7 +90,7 @@ function tickers(){return $('tickers').value.split(/[\s,]+/).map(x=>x.trim().toU
 function setHealth(ok,text){$('health').textContent=text;$('health').style.color=ok?'var(--green)':'var(--red)'}
 fetch('/health').then(r=>r.json()).then(()=>setHealth(true,'API online')).catch(()=>setHealth(false,'API offline'));
 fetch('/runs').then(r=>r.json()).then(d=>{if(!currentJob&&d.runs&&d.runs.length){currentJob=d.runs[0].id;render(d.runs[0]);if(d.runs[0].status==='running'||d.runs[0].status==='queued')watch()}}).catch(()=>{});
-function payload(){return{rounds:+$('rounds').value,max_revisions:+$('maxRevisions').value,tickers:tickers(),offline:$('offline').checked,demo_incident:$('incident').checked,provider:$('provider').value,model:$('model').value||null,alpaca_paper:$('alpaca').checked||$('submit').checked,alpaca_submit:$('submit').checked}}
+function payload(){return{rounds:+$('rounds').value,max_revisions:+$('maxRevisions').value,tickers:tickers(),offline:$('offline').checked,data_source:$('dataSource').value,train_end:$('trainEnd').value,demo_incident:$('incident').checked,provider:$('provider').value,model:$('model').value||null,alpaca_paper:$('alpaca').checked||$('submit').checked,alpaca_submit:$('submit').checked}}
 $('run').onclick=async()=>{$('run').disabled=true;try{const r=await fetch('/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload())});const j=await r.json();currentJob=j.id;render(j);watch()}finally{$('run').disabled=false}};
 $('refresh').onclick=()=>currentJob&&refresh();
 function watch(){clearInterval(timer);timer=setInterval(refresh,1800)}
@@ -108,8 +109,8 @@ function drawChart(rounds){
  rounds.forEach((r,i)=>{const v=r.oos?.sharpe??0,bh=Math.abs(y(v)-y(0));const bar=document.createElementNS('http://www.w3.org/2000/svg','rect');bar.setAttribute('x',x(i)-18);bar.setAttribute('y',Math.min(y(v),y(0)));bar.setAttribute('width',36);bar.setAttribute('height',Math.max(bh,2));bar.setAttribute('rx',5);bar.setAttribute('fill',r.approved?'#18794e':'#a33b35');svg.appendChild(bar);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x(i));t.setAttribute('y',h-10);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#a7a49a');t.setAttribute('font-size','11');t.textContent='R'+r.round;svg.appendChild(t);const val=document.createElementNS('http://www.w3.org/2000/svg','text');val.setAttribute('x',x(i));val.setAttribute('y',Math.min(y(v),y(0))-7);val.setAttribute('text-anchor','middle');val.setAttribute('fill','#f3f0e8');val.setAttribute('font-size','11');val.textContent=fmt(v);svg.appendChild(val)});
 }
 function drawTable(rounds){
- const rows=rounds.map(r=>`<tr><td>${r.round}</td><td>${r.revision}</td><td class="${r.approved?'yes':'no'}">${r.approved?'approved':'rejected'}</td><td>${fmt(r.train?.sharpe)}</td><td>${fmt(r.oos?.sharpe)}</td><td>${fmt(r.oos?.max_drawdown)}</td><td>${fmt(r.paper?.metrics?.sharpe)}</td><td>${fmt(r.paper?.metrics?.total_return)}</td><td>${r.paper?.order_count??''}</td><td>${esc((r.hypothesis||'').slice(0,110))}</td></tr>`).join('');
- $('leaderboard').innerHTML=`<thead><tr><th>R</th><th>rev</th><th>status</th><th>train</th><th>OOS</th><th>max DD</th><th>paper</th><th>p-ret</th><th>orders</th><th>hypothesis</th></tr></thead><tbody>${rows}</tbody>`;
+ const rows=rounds.map(r=>`<tr><td>${r.round}</td><td>${r.revision}</td><td class="${r.approved?'yes':'no'}">${r.approved?'approved':'rejected'}</td><td>${fmt(r.train?.sharpe)}</td><td>${fmt(r.oos?.sharpe)}</td><td>${fmt(r.oos?.max_drawdown)}</td><td>${fmt(r.oos?.sortino)}</td><td>${fmt(r.oos?.win_rate)}</td><td>${fmt(r.oos?.var_95)}</td><td>${fmt(r.paper?.metrics?.sharpe)}</td><td>${fmt(r.paper?.metrics?.total_return)}</td><td>${r.paper?.order_count??''}</td><td>${esc((r.hypothesis||'').slice(0,110))}</td></tr>`).join('');
+ $('leaderboard').innerHTML=`<thead><tr><th>R</th><th>rev</th><th>status</th><th>train</th><th>OOS</th><th>max DD</th><th>Sortino</th><th>win</th><th>VaR95</th><th>paper</th><th>p-ret</th><th>orders</th><th>hypothesis</th></tr></thead><tbody>${rows}</tbody>`;
 }
 function drawLessons(lessons){$('lessons').innerHTML=lessons.length?lessons.map(x=>`<div class="lesson"><b>Round ${esc(x.round)} · ${esc(x.verdict)}</b><br>${esc(x.lesson)}</div>`).join(''):'<div class="empty">No lessons yet</div>'}
 function drawArtifacts(a){$('artifacts').innerHTML=Object.entries(a).map(([k,v])=>`<a href="${v}" target="_blank">${k}</a>`).join('')}

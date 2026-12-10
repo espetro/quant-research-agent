@@ -62,6 +62,12 @@ def main() -> None:
     )
     run.add_argument("--train-end", default="2021-12-31")
     run.add_argument("--data-dir", default="data")
+    run.add_argument(
+        "--data-source",
+        choices=["auto", "yfinance", "alpaca", "synthetic"],
+        default="auto",
+        help="market data source; alpaca uses Alpaca historical bars",
+    )
     run.add_argument("--output-dir", default="reports")
     run.add_argument("--memory-path", default="lessons.json")
     run.add_argument(
@@ -118,6 +124,7 @@ def main() -> None:
         output_dir=args.output_dir,
         memory_path=args.memory_path,
         offline=args.offline,
+        data_source=args.data_source,
         demo_incident=args.demo_incident,
         alpaca_paper=args.alpaca_paper or args.alpaca_submit,
         alpaca_submit=args.alpaca_submit,

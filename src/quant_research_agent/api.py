@@ -42,6 +42,8 @@ class RunRequest(BaseModel):
     max_revisions: int = 2
     tickers: list[str] | None = None
     offline: bool = True
+    data_source: str = "auto"
+    train_end: str = "2021-12-31"
     demo_incident: bool = True
     provider: str = "offline"
     model: str | None = None

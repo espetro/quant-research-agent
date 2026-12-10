@@ -77,6 +77,7 @@ class OpenAICompatibleProvider(ChatProvider):
             json={
                 "model": self.model,
                 "temperature": 0.2,
+                "max_tokens": 3000,
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},

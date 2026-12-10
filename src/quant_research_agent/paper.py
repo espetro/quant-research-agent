@@ -35,8 +35,24 @@ def _metrics(returns: pd.Series, turnover: pd.Series, equity: pd.Series) -> dict
     )
     curve = equity / equity.iloc[0]
     drawdown = curve / curve.cummax() - 1
+    downside = returns[returns < 0]
+    downside_std = float(downside.std(ddof=1)) if len(downside) > 1 else 0.0
+    sortino = (
+        0.0
+        if downside_std == 0 or math.isnan(downside_std)
+        else float(returns.mean() / downside_std * math.sqrt(TRADING_DAYS))
+    )
+    active = turnover > 1e-12
+    active_returns = returns[active]
+    win_rate = 0.0 if active_returns.empty else float((active_returns > 0).mean())
+    annual_volatility = float(std * math.sqrt(TRADING_DAYS))
+    var_95 = float(np.percentile(returns, 5)) if len(returns) else 0.0
     return {
         "sharpe": round(sharpe, 4),
+        "sortino": round(sortino, 4),
+        "win_rate": round(win_rate, 4),
+        "annual_volatility": round(annual_volatility, 4),
+        "var_95": round(var_95, 4),
         "max_drawdown": round(float(drawdown.min()), 4),
         "turnover": round(float(turnover.mean()), 4),
         "trades": int((turnover > 1e-12).sum()),

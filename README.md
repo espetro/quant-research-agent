@@ -45,6 +45,14 @@ OpenRouter is also supported through `OPENROUTER_API_KEY` or `AI_API_KEY_PAID`:
 quant-agent run --rounds 5 --provider openrouter --model anthropic/claude-haiku-4.5
 ```
 
+Use actual Alpaca historical daily bars with `ALPACA_API_KEY_ID` and `ALPACA_API_KEY_SECRET` set:
+
+```bash
+quant-agent run --rounds 5 --max-revisions 1 --provider openrouter --model openai/gpt-oss-20b --data-source alpaca --train-end 2023-12-31 --tickers AAPL MSFT NVDA AMZN GOOGL --alpaca-paper
+```
+
+Alpaca's available historical bars for the tested account start in 2020, so the example uses a 2023 train cutoff and a 2024–2025 OOS window.
+
 For a lower-cost provider check, the CAUCE OpenRouter gateway is supported through `CAUCE_AI_API_KEY`:
 
 ```bash
@@ -85,6 +93,8 @@ The Sim source in `sim/quant-loop/` compiles and applies with zero errors or war
 
 `docs/validation/cauce-smoke/` repeats that provider check through the CAUCE OpenRouter gateway (`openrouter/free`) using cached yfinance data. The live model produces executable code, the candidate reaches OOS Sharpe -1.0094 with max drawdown -34.7%, the reviewer rejects it against the fixed bar, and the lesson is persisted.
 
+`docs/validation/alpaca-live-model/` contains a five-round live-model run on actual Alpaca historical bars. Baseline OOS Sharpe improved from 0.0365 to 0.6289 while max drawdown tightened from -10.65% to -3.67%, but all rounds remained rejected under the fixed 0.8 Sharpe bar. A TraderBench-inspired noise stress shows the caveat: round 5 is best on clean data but degrades most under noise, while round 4 is more robust. See `docs/traderbench-metrics.md`.
+
 ## Validation boundary
 
 The out-of-sample period is 2022–2025 and is never included in the research prompt. The memory stores concise lessons rather than raw price data. This is a hackathon-grade research harness, not a statistically clean research platform; exact OOS metric feedback can still indirectly bias future idea selection.
@@ -93,3 +103,4 @@ More detail:
 
 - `docs/information-boundaries.md` — what each agent and execution layer can see, plus the metrics under observation
 - `docs/oss-adversarial-review.md` — objections from TradingAgents, Qlib, and Claude for Financial Services, and what changed because of them
+- `docs/traderbench-metrics.md` — metrics adopted from TraderBench, Alpaca live-model results, and noise-stress caveats

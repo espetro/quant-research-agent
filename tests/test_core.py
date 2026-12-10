@@ -52,6 +52,9 @@ def test_backtester_returns_metrics():
     assert metrics.days == len(prices)
     assert len(returns) == len(prices)
     assert metrics.max_drawdown <= 0
+    assert 0 <= metrics.win_rate <= 1
+    assert metrics.annual_volatility >= 0
+    assert metrics.var_95 == metrics.var_95
 
 
 def test_split_has_train_and_oos():

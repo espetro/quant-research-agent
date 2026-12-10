@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 import numpy as np
@@ -39,23 +40,31 @@ def cache_path(cache_dir: Path, tickers: list[str], start: str, end: str) -> Pat
     return cache_dir / f"prices-{cache_key(tickers, start, end)}.parquet"
 
 
+def alpaca_cache_path(cache_dir: Path, tickers: list[str], start: str, end: str) -> Path:
+    return cache_dir / f"alpaca-prices-{cache_key(tickers, start, end)}.parquet"
+
+
 def load_prices(
     tickers: list[str] | None = None,
     start: str = "2015-01-01",
     end: str = "2025-12-31",
     cache_dir: str | Path = "data",
     offline: bool = False,
+    data_source: str = "auto",
 ) -> tuple[pd.DataFrame, str]:
     tickers = tickers or DEFAULT_TICKERS
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
+    if offline or data_source == "synthetic":
+        return synthetic_prices(tickers, start, end), "synthetic"
+
+    if data_source == "alpaca":
+        return load_alpaca_prices(tickers, start, end, cache_dir)
+
     path = cache_path(cache_dir, tickers, start, end)
     if path.exists():
         frame = pd.read_parquet(path).sort_index()
         return frame, "cache"
-
-    if offline:
-        return synthetic_prices(tickers, start, end), "synthetic"
 
     try:
         import yfinance as yf
@@ -78,6 +87,78 @@ def load_prices(
         return close, "yfinance"
     except Exception:
         return synthetic_prices(tickers, start, end), "synthetic"
+
+
+def load_alpaca_prices(
+    tickers: list[str],
+    start: str,
+    end: str,
+    cache_dir: str | Path = "data",
+) -> tuple[pd.DataFrame, str]:
+    """Load daily adjusted closes from Alpaca market data and cache them locally."""
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    path = alpaca_cache_path(cache_dir, tickers, start, end)
+    if path.exists():
+        return pd.read_parquet(path).sort_index(), "alpaca-cache"
+
+    key = os.environ.get("ALPACA_API_KEY_ID")
+    secret = os.environ.get("ALPACA_API_KEY_SECRET")
+    if not key or not secret:
+        raise ValueError("Alpaca market data requires ALPACA_API_KEY_ID and ALPACA_API_KEY_SECRET")
+
+    import requests
+
+    bars: dict[str, list[dict]] = {ticker: [] for ticker in tickers}
+    page_token = None
+    for _ in range(30):
+        params = {
+            "symbols": ",".join(tickers),
+            "timeframe": "1Day",
+            "start": start,
+            "end": end,
+            "limit": 10000,
+            "adjustment": "all",
+            "feed": "iex",
+            "sort": "asc",
+        }
+        if page_token:
+            params["page_token"] = page_token
+        response = requests.get(
+            "https://data.alpaca.markets/v2/stocks/bars",
+            params=params,
+            headers={"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret},
+            timeout=30,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        for ticker, rows in (payload.get("bars") or {}).items():
+            if ticker in bars:
+                bars[ticker].extend(rows)
+        page_token = payload.get("next_page_token")
+        if not page_token:
+            break
+
+    series = []
+    for ticker in tickers:
+        rows = bars.get(ticker) or []
+        if not rows:
+            continue
+        frame = pd.DataFrame(rows)
+        close = pd.Series(
+            frame["c"].astype(float).values,
+            index=pd.to_datetime(frame["t"], utc=True).dt.tz_convert(None).dt.normalize(),
+            name=ticker,
+        )
+        series.append(close.groupby(level=0).last())
+    if not series:
+        raise ValueError("Alpaca returned no bars")
+    close = pd.concat(series, axis=1).sort_index().ffill().dropna(how="any")
+    close = close.reindex(columns=[t for t in tickers if t in close.columns])
+    if close.shape[0] < 500 or close.shape[1] < max(2, len(tickers) // 2):
+        raise ValueError("insufficient Alpaca market data downloaded")
+    close.to_parquet(path)
+    return close, "alpaca"
 
 
 def synthetic_prices(tickers: list[str], start: str, end: str, seed: int = 7) -> pd.DataFrame:

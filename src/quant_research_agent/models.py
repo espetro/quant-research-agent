@@ -21,6 +21,13 @@ class Metrics:
     trades: int
     total_return: float
     days: int
+    sortino: float = 0.0
+    win_rate: float = 0.0
+    annual_volatility: float = 0.0
+    var_95: float = 0.0
+    alpha: float = 0.0
+    beta: float = 0.0
+    information_ratio: float = 0.0
 
 
 @dataclass
