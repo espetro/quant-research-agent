@@ -36,3 +36,33 @@ def test_papertrade_api_offline():
     assert payload["ok"] is True
     assert "metrics" in payload
     assert payload["order_count"] > 0
+
+
+def test_favicon_available():
+    client = TestClient(app)
+    response = client.get("/favicon.svg")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("image/svg+xml")
+
+
+def test_job_manager_preserves_zero_max_revisions(monkeypatch, tmp_path):
+    import quant_research_agent.jobs as jobs_module
+
+    captured = {}
+
+    class FakeWorkflow:
+        def __init__(self, cfg, provider=None, provider_name="offline"):
+            captured["max_revisions"] = cfg.max_revisions
+
+        def run(self):
+            return {"records": [], "all_records": [], "lessons": []}
+
+    monkeypatch.setattr(jobs_module, "QuantResearchWorkflow", FakeWorkflow)
+    manager = jobs_module.JobManager(str(tmp_path))
+    job = jobs_module.JobState(
+        id="zero-revisions",
+        config={"rounds": 1, "max_revisions": 0, "provider": "offline"},
+    )
+    manager._run(job)
+    assert job.status == "completed"
+    assert captured["max_revisions"] == 0

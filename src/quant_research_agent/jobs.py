@@ -55,7 +55,9 @@ class JobManager:
                     if all_candidates.exists()
                     else [],
                     "lessons": json.loads(lessons.read_text()) if lessons.exists() else [],
-                    "config": {},
+                    "config": json.loads((output_dir / "run-config.json").read_text())
+                    if (output_dir / "run-config.json").exists()
+                    else {},
                     "artifacts": {},
                 }
                 self.jobs[output_dir.name] = JobState(
@@ -94,7 +96,11 @@ class JobManager:
                 )
             cfg = WorkflowConfig(
                 rounds=int(request.get("rounds") or 3),
-                max_revisions=int(request.get("max_revisions") or 2),
+                max_revisions=int(
+                    request.get("max_revisions")
+                    if request.get("max_revisions") is not None
+                    else 2
+                ),
                 tickers=request.get("tickers") or DEFAULT_TICKERS,
                 offline=bool(request.get("offline", True)),
                 demo_incident=bool(request.get("demo_incident", True)),

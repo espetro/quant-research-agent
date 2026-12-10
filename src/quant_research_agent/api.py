@@ -62,6 +62,11 @@ def index():
     return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
+@app.get("/favicon.svg", include_in_schema=False)
+def favicon():
+    return FileResponse(Path(__file__).parent / "static" / "favicon.svg")
+
+
 @app.post("/runs")
 def start_run(request: RunRequest):
     job = jobs.start(request.model_dump())
