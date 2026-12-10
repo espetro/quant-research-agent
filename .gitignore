@@ -7,5 +7,5 @@ __pycache__/
 data/*.parquet
 reports/*
 !reports/.gitkeep
-lessons.json
+/lessons.json
 .env

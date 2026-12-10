@@ -1,0 +1,32 @@
+[
+  {
+    "at": "2026-12-10T03:05:40.489658+00:00",
+    "round": 1,
+    "metrics": {
+      "train": {
+        "sharpe": -0.282,
+        "max_drawdown": -0.3247,
+        "turnover": 0.1672,
+        "trades": 6520,
+        "total_return": -0.1607,
+        "days": 1763
+      },
+      "oos": {
+        "sharpe": -1.0094,
+        "max_drawdown": -0.3469,
+        "turnover": 0.1803,
+        "trades": 3727,
+        "total_return": -0.3111,
+        "days": 1002
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "Raw directional conviction needs volatility scaling or exposure caps before it can pass risk review.",
+    "metadata": {
+      "hypothesis": "Cross-sectional momentum among mega-cap tech stocks: stocks with strongest 20-day returns tend to continue outperforming in the short term. We rank daily by 20-day cumulative return, convert to cross-sectional z-scores, and clip to [-1, 1] for position sizing. This exploits short-term trend persistence in a highly correlated universe while maintaining market neutrality.",
+      "revision": 1,
+      "provider": "llm",
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample drawdown must stay above -20%"
+    }
+  }
+]
