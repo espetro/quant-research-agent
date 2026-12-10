@@ -1,0 +1,92 @@
+[
+  {
+    "round": 1,
+    "revision": 0,
+    "hypothesis": "Cross-sectional medium-term momentum: rank the five liquid tech stocks by their 60-day total return and take long positions in the strongest and short positions in the weakest, scaled linearly to [-1,1] with zero net exposure. Momentum persists over weeks to months in large-cap equities, and equal-weight rank-based sizing avoids noisy volatility estimates.",
+    "code": "import pandas as pd\n\ndef signal(df):\n    lookback = 60\n    n = df.shape[1]\n    if n == 0:\n        return df * 0.0\n    ret = df / df.shift(lookback) - 1\n    ranks = ret.rank(axis=1)\n    center = (n + 1) / 2.0\n    scale = (n - 1) / 2.0\n    if scale == 0:\n        return pd.DataFrame(0.0, index=df.index, columns=df.columns)\n    pos = (ranks - center) / scale\n    pos = pos.fillna(0.0)\n    return pos",
+    "provider": "llm",
+    "train": {
+      "sharpe": 0.4915,
+      "max_drawdown": -0.1019,
+      "turnover": 0.0955,
+      "trades": 1482,
+      "total_return": 0.2724,
+      "days": 1763
+    },
+    "oos": {
+      "sharpe": 0.5241,
+      "max_drawdown": -0.1267,
+      "turnover": 0.0978,
+      "trades": 878,
+      "total_return": 0.1818,
+      "days": 1002
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    },
+    "error": null
+  },
+  {
+    "round": 1,
+    "revision": 1,
+    "hypothesis": "Cross-sectional momentum among mega-cap tech stocks: stocks with strongest 20-day returns tend to continue outperforming in the short term. We rank daily by 20-day cumulative return, convert to cross-sectional z-scores, and clip to [-1, 1] for position sizing. This exploits short-term trend persistence in a highly correlated universe while maintaining market neutrality.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"\n    Cross-sectional momentum signal.\n    Long top momentum, short bottom momentum, scaled to [-1, 1].\n    \"\"\"\n    # Daily returns\n    ret = df.pct_change()\n    \n    # 20-day cumulative return (approx 1 month)\n    lookback = 20\n    mom = ret.rolling(lookback).apply(lambda x: (1 + x).prod() - 1, raw=True)\n    \n    # Cross-sectional z-score each day\n    cs_mean = mom.mean(axis=1)\n    cs_std = mom.std(axis=1).replace(0, np.nan)\n    z = mom.sub(cs_mean, axis=0).div(cs_std, axis=0)\n    \n    # Clip to [-1, 1] for position limits\n    pos = z.clip(-1, 1)\n    \n    # Fill NaN with 0 (first lookback days)\n    pos = pos.fillna(0)\n    \n    return pos",
+    "provider": "llm",
+    "train": {
+      "sharpe": -0.282,
+      "max_drawdown": -0.3247,
+      "turnover": 0.1672,
+      "trades": 6520,
+      "total_return": -0.1607,
+      "days": 1763
+    },
+    "oos": {
+      "sharpe": -1.0094,
+      "max_drawdown": -0.3469,
+      "turnover": 0.1803,
+      "trades": 3727,
+      "total_return": -0.3111,
+      "days": 1002
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [
+        "no explicit historical shift; review whether indicators only use past rows"
+      ],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8",
+        "out-of-sample drawdown must stay above -20%"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample drawdown must stay above -20%"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": -1.0433,
+        "max_drawdown": -0.3624,
+        "turnover": 0.185,
+        "trades": 981,
+        "total_return": -0.3323,
+        "days": 1002
+      },
+      "order_count": 981,
+      "reject_count": 0,
+      "rejects": []
+    }
+  }
+]

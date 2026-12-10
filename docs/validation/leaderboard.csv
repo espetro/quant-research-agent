@@ -1,0 +1,6 @@
+round,revision,approved,train_sharpe,oos_sharpe,oos_max_drawdown,oos_total_return,paper_sharpe,paper_total_return,paper_orders,paper_rejects,trades,hypothesis
+1,3,False,-1.4663,-1.7201,-0.3409,-0.3244,-1.7489,-0.3296,1021,0,10479,Weak short-horizon reversal baseline: yesterday's losers bounce and winners fade. Revision 3 tests a 5-day reversal horizon.
+2,0,True,0.8079,0.8815,-0.1475,0.2277,0.54,0.1311,1021,0,5986,Time-series momentum: assets with positive 15-day momentum outperform because trends persist.
+3,0,True,1.6333,1.6349,-0.0505,0.3853,1.5396,0.3586,982,0,11725,Dual moving-average momentum: fast trend above slow trend indicates persistent upside drift.
+4,0,True,1.529,1.7055,-0.0355,0.2807,1.4601,0.2376,981,0,10670,Cross-sectional momentum: allocate toward the strongest 60-day performers and away from laggards.
+5,0,True,1.0174,1.1982,-0.0814,0.3292,1.0233,0.282,981,0,3549,"Volatility-scaled blended momentum: combine medium and slow trend, sized down in unstable assets."

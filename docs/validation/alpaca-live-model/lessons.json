@@ -1,0 +1,222 @@
+[
+  {
+    "at": "2026-12-10T03:39:35.198101+00:00",
+    "round": 1,
+    "metrics": {
+      "train": {
+        "sharpe": -0.288,
+        "max_drawdown": -0.2378,
+        "turnover": 0.4995,
+        "trades": 1958,
+        "total_return": -0.1535,
+        "days": 864,
+        "sortino": -0.3791,
+        "win_rate": 0.452,
+        "annual_volatility": 0.1366,
+        "var_95": -0.0136,
+        "alpha": -0.0396,
+        "beta": 0.0011,
+        "information_ratio": -0.9462
+      },
+      "oos": {
+        "sharpe": 0.0365,
+        "max_drawdown": -0.1065,
+        "turnover": 0.451,
+        "trades": 1024,
+        "total_return": -0.0041,
+        "days": 502,
+        "sortino": 0.0457,
+        "win_rate": 0.4897,
+        "annual_volatility": 0.1106,
+        "var_95": -0.0088,
+        "alpha": -0.0182,
+        "beta": 0.0576,
+        "information_ratio": -1.4828
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "In-sample fit alone is not enough; prefer slower, diversified signals that retain performance out-of-sample.",
+    "metadata": {
+      "hypothesis": "We hypothesize that a simple momentum strategy based on the 20\u2011day rolling z\u2011score of daily returns will capture persistent trends in large\u2011cap tech stocks while limiting exposure during periods of high volatility. The strategy goes long when the current day\u2019s return is more than one standard deviation below the 20\u2011day mean (indicating a relative undervaluation) and goes short when it is more than one standard deviation above the mean (indicating overvaluation). Positions are flat otherwise. This rule uses only a few parameters, relies on past data only, and is robust against overfitting.",
+      "revision": 1,
+      "provider": "llm",
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    }
+  },
+  {
+    "at": "2026-12-10T03:39:45.033716+00:00",
+    "round": 2,
+    "metrics": {
+      "train": {
+        "sharpe": -0.0373,
+        "max_drawdown": -0.2135,
+        "turnover": 0.0632,
+        "trades": 231,
+        "total_return": -0.0375,
+        "days": 864,
+        "sortino": -0.0464,
+        "win_rate": 0.4842,
+        "annual_volatility": 0.1167,
+        "var_95": -0.0113,
+        "alpha": -0.0377,
+        "beta": 0.1224,
+        "information_ratio": -0.9686
+      },
+      "oos": {
+        "sharpe": 0.0856,
+        "max_drawdown": -0.1123,
+        "turnover": 0.0785,
+        "trades": 175,
+        "total_return": 0.0071,
+        "days": 502,
+        "sortino": 0.1047,
+        "win_rate": 0.5013,
+        "annual_volatility": 0.1003,
+        "var_95": -0.0104,
+        "alpha": -0.0598,
+        "beta": 0.1768,
+        "information_ratio": -1.6949
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "In-sample fit alone is not enough; prefer slower, diversified signals that retain performance out-of-sample.",
+    "metadata": {
+      "hypothesis": "A robust trend\u2011following strategy that uses only two moving\u2011average windows (20\u2011day and 50\u2011day) and a dynamic volatility filter. Positions are taken when the short\u2011term SMA is above the long\u2011term SMA (long) or below it (short), but only if the recent 20\u2011day volatility is below its median value over the entire sample. This simple, parameter\u2011light rule reduces noise, avoids overfitting, and is expected to deliver a Sharpe ratio above 0.8 out\u2011of\u2011sample.",
+      "revision": 1,
+      "provider": "llm",
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    }
+  },
+  {
+    "at": "2026-12-10T03:39:58.236942+00:00",
+    "round": 3,
+    "metrics": {
+      "train": {
+        "sharpe": 0.9071,
+        "max_drawdown": -0.2143,
+        "turnover": 0.0377,
+        "trades": 159,
+        "total_return": 0.4225,
+        "days": 864,
+        "sortino": 0.975,
+        "win_rate": 0.5462,
+        "annual_volatility": 0.1214,
+        "var_95": -0.0123,
+        "alpha": 0.0728,
+        "beta": 0.137,
+        "information_ratio": -0.5737
+      },
+      "oos": {
+        "sharpe": 0.1852,
+        "max_drawdown": -0.1068,
+        "turnover": 0.0442,
+        "trades": 106,
+        "total_return": 0.0255,
+        "days": 502,
+        "sortino": 0.1694,
+        "win_rate": 0.5175,
+        "annual_volatility": 0.0904,
+        "var_95": -0.0094,
+        "alpha": -0.0387,
+        "beta": 0.1433,
+        "information_ratio": -1.6224
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "In-sample fit alone is not enough; prefer slower, diversified signals that retain performance out-of-sample.",
+    "metadata": {
+      "hypothesis": "A trend\u2011following strategy that trades on a 50\u2011day SMA crossing a 200\u2011day SMA, but only when recent 20\u2011day volatility is below its median, will capture sustained moves in large\u2011cap tech stocks while filtering out noisy periods. The rule is simple, uses only past data, and is expected to deliver an out\u2011of\u2011sample Sharpe ratio above 0.8 with low turnover.",
+      "revision": 1,
+      "provider": "llm",
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample Sharpe must retain at least half of in-sample Sharpe"
+    }
+  },
+  {
+    "at": "2026-12-10T03:40:16.616866+00:00",
+    "round": 4,
+    "metrics": {
+      "train": {
+        "sharpe": -0.3206,
+        "max_drawdown": -0.1971,
+        "turnover": 0.2241,
+        "trades": 964,
+        "total_return": -0.0882,
+        "days": 864,
+        "sortino": -0.3634,
+        "win_rate": 0.4715,
+        "annual_volatility": 0.0752,
+        "var_95": -0.0067,
+        "alpha": -0.0345,
+        "beta": 0.038,
+        "information_ratio": -0.9944
+      },
+      "oos": {
+        "sharpe": 0.4098,
+        "max_drawdown": -0.0911,
+        "turnover": 0.2016,
+        "trades": 503,
+        "total_return": 0.048,
+        "days": 502,
+        "sortino": 0.4929,
+        "win_rate": 0.5261,
+        "annual_volatility": 0.0621,
+        "var_95": -0.0054,
+        "alpha": 0.0043,
+        "beta": 0.0545,
+        "information_ratio": -1.4925
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "In-sample fit alone is not enough; prefer slower, diversified signals that retain performance out-of-sample.",
+    "metadata": {
+      "hypothesis": "A hybrid trend\u2011mean\u2011reversion strategy that trades only in low\u2011volatility regimes. It goes long when the short\u2011term trend (20\u2011day SMA > 50\u2011day SMA) is bullish and the current return is below its 20\u2011day mean by more than 0.5 standard deviations (indicating a relative undervaluation). It goes short when the trend is bearish and the return is above its mean by more than 0.5 standard deviations (indicating relative overvaluation). Trades are filtered by a volatility gate: the 20\u2011day rolling volatility must be below its median value over the sample. This simple, parameter\u2011light rule reduces overfitting, keeps turnover low, and is expected to deliver a robust out\u2011of\u2011sample Sharpe >0.8 while retaining at least half of the in\u2011sample Sharpe.",
+      "revision": 1,
+      "provider": "llm",
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    }
+  },
+  {
+    "at": "2026-12-10T03:40:45.983258+00:00",
+    "round": 5,
+    "metrics": {
+      "train": {
+        "sharpe": 0.2998,
+        "max_drawdown": -0.1124,
+        "turnover": 0.1644,
+        "trades": 710,
+        "total_return": 0.0644,
+        "days": 864,
+        "sortino": 0.3218,
+        "win_rate": 0.524,
+        "annual_volatility": 0.0684,
+        "var_95": -0.0043,
+        "alpha": 0.0119,
+        "beta": 0.0316,
+        "information_ratio": -0.8441
+      },
+      "oos": {
+        "sharpe": 0.6289,
+        "max_drawdown": -0.0367,
+        "turnover": 0.1259,
+        "trades": 314,
+        "total_return": 0.0551,
+        "days": 502,
+        "sortino": 0.5728,
+        "win_rate": 0.5373,
+        "annual_volatility": 0.0444,
+        "var_95": -0.0036,
+        "alpha": 0.019,
+        "beta": 0.0229,
+        "information_ratio": -1.4576
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "In-sample fit alone is not enough; prefer slower, diversified signals that retain performance out-of-sample.",
+    "metadata": {
+      "hypothesis": "We hypothesize that a combined trend\u2011following and mean\u2011reversion strategy, applied only in low\u2011volatility regimes, will capture persistent moves in large\u2011cap tech stocks while filtering out noise. The rule goes long when the 20\u2011day rolling z\u2011score of daily returns is below \u20131, the 20\u2011day SMA is above the 50\u2011day SMA, and the recent 20\u2011day volatility is below its own rolling median; it goes short under the opposite conditions. This simple, parameter\u2011light logic uses only past data, keeps turnover low, and is expected to deliver an out\u2011of\u2011sample Sharpe ratio exceeding 0.8.",
+      "revision": 1,
+      "provider": "llm",
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    }
+  }
+]

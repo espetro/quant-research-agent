@@ -1,0 +1,483 @@
+[
+  {
+    "round": 1,
+    "revision": 1,
+    "hypothesis": "We hypothesize that a simple momentum strategy based on the 20\u2011day rolling z\u2011score of daily returns will capture persistent trends in large\u2011cap tech stocks while limiting exposure during periods of high volatility. The strategy goes long when the current day\u2019s return is more than one standard deviation below the 20\u2011day mean (indicating a relative undervaluation) and goes short when it is more than one standard deviation above the mean (indicating overvaluation). Positions are flat otherwise. This rule uses only a few parameters, relies on past data only, and is robust against overfitting.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df):\n    \"\"\"Generate daily long/short signals for a universe of adjusted\u2011close prices.\n\n    Parameters\n    ----------\n    df : pd.DataFrame\n        DataFrame of adjusted\u2011close prices indexed by date with tickers as columns.\n\n    Returns\n    -------\n    pd.DataFrame\n        Same shape as ``df`` with positions in the range [-1, 1].\n        1.0 = long, -1.0 = short, 0.0 = flat.\n    \"\"\"\n    # Compute daily returns\n    ret = df.pct_change()\n\n    # Rolling statistics (20\u2011day window)\n    window = 20\n    mean_ret = ret.rolling(window=window, min_periods=1).mean()\n    std_ret = ret.rolling(window=window, min_periods=1).std()\n\n    # Avoid division by zero\n    std_ret = std_ret.replace(0, np.nan)\n\n    # Z\u2011score of the current day\u2019s return\n    z = (ret - mean_ret) / std_ret\n\n    # Signal thresholds\n    thresh = 1.0\n\n    # Initialize positions DataFrame\n    pos = pd.DataFrame(0.0, index=df.index, columns=df.columns)\n\n    # Long when z < -thresh, short when z > thresh\n    pos[z < -thresh] = 1.0\n    pos[z > thresh] = -1.0\n\n    # Replace any remaining NaNs with 0 (flat)\n    pos = pos.fillna(0.0)\n\n    return pos\n",
+    "provider": "llm",
+    "train": {
+      "sharpe": -0.288,
+      "max_drawdown": -0.2378,
+      "turnover": 0.4995,
+      "trades": 1958,
+      "total_return": -0.1535,
+      "days": 864,
+      "sortino": -0.3791,
+      "win_rate": 0.452,
+      "annual_volatility": 0.1366,
+      "var_95": -0.0136,
+      "alpha": -0.0396,
+      "beta": 0.0011,
+      "information_ratio": -0.9462
+    },
+    "oos": {
+      "sharpe": 0.0365,
+      "max_drawdown": -0.1065,
+      "turnover": 0.451,
+      "trades": 1024,
+      "total_return": -0.0041,
+      "days": 502,
+      "sortino": 0.0457,
+      "win_rate": 0.4897,
+      "annual_volatility": 0.1106,
+      "var_95": -0.0088,
+      "alpha": -0.0182,
+      "beta": 0.0576,
+      "information_ratio": -1.4828
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [
+        "no explicit historical shift; review whether indicators only use past rows"
+      ],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": -0.6534,
+        "sortino": -0.7748,
+        "win_rate": 0.3773,
+        "annual_volatility": 0.1041,
+        "var_95": -0.0114,
+        "max_drawdown": -0.236,
+        "turnover": 0.452,
+        "trades": 432,
+        "total_return": -0.1362,
+        "days": 502
+      },
+      "order_count": 432,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:39:35.102781061-05:00",
+      "open_positions": 0,
+      "orders": []
+    }
+  },
+  {
+    "round": 2,
+    "revision": 1,
+    "hypothesis": "A robust trend\u2011following strategy that uses only two moving\u2011average windows (20\u2011day and 50\u2011day) and a dynamic volatility filter. Positions are taken when the short\u2011term SMA is above the long\u2011term SMA (long) or below it (short), but only if the recent 20\u2011day volatility is below its median value over the entire sample. This simple, parameter\u2011light rule reduces noise, avoids overfitting, and is expected to deliver a Sharpe ratio above 0.8 out\u2011of\u2011sample.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"Generate daily long/short signals for a set of tickers.\n\n    Parameters\n    ----------\n    df : pd.DataFrame\n        Daily adjusted\u2011close prices indexed by date, columns are tickers.\n\n    Returns\n    -------\n    pd.DataFrame\n        Same shape as ``df`` with values in {-1, 0, 1} representing\n        short, flat, and long positions respectively.\n    \"\"\"\n    # Daily returns\n    ret = df.pct_change()\n\n    # 20\u2011day rolling volatility of returns\n    vol = ret.rolling(window=20, min_periods=20).std()\n    # Median volatility over the whole period (ignoring NaNs)\n    vol_median = vol.median(skipna=True)\n\n    # 20\u2011day and 50\u2011day simple moving averages of prices\n    sma20 = df.rolling(window=20, min_periods=20).mean()\n    sma50 = df.rolling(window=50, min_periods=50).mean()\n\n    # Signal logic\n    long_cond = (sma20 > sma50) & (vol <= vol_median)\n    short_cond = (sma20 < sma50) & (vol <= vol_median)\n\n    signals = pd.DataFrame(0, index=df.index, columns=df.columns)\n    signals[long_cond] = 1\n    signals[short_cond] = -1\n\n    # Forward\u2011fill NaNs that arise from the initial periods\n    signals = signals.fillna(0)\n    return signals",
+    "provider": "llm",
+    "train": {
+      "sharpe": -0.0373,
+      "max_drawdown": -0.2135,
+      "turnover": 0.0632,
+      "trades": 231,
+      "total_return": -0.0375,
+      "days": 864,
+      "sortino": -0.0464,
+      "win_rate": 0.4842,
+      "annual_volatility": 0.1167,
+      "var_95": -0.0113,
+      "alpha": -0.0377,
+      "beta": 0.1224,
+      "information_ratio": -0.9686
+    },
+    "oos": {
+      "sharpe": 0.0856,
+      "max_drawdown": -0.1123,
+      "turnover": 0.0785,
+      "trades": 175,
+      "total_return": 0.0071,
+      "days": 502,
+      "sortino": 0.1047,
+      "win_rate": 0.5013,
+      "annual_volatility": 0.1003,
+      "var_95": -0.0104,
+      "alpha": -0.0598,
+      "beta": 0.1768,
+      "information_ratio": -1.6949
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [
+        "no explicit historical shift; review whether indicators only use past rows"
+      ],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 0.1381,
+        "sortino": 0.1641,
+        "win_rate": 0.5064,
+        "annual_volatility": 0.1026,
+        "var_95": -0.0106,
+        "max_drawdown": -0.1749,
+        "turnover": 0.0829,
+        "trades": 389,
+        "total_return": 0.0179,
+        "days": 502
+      },
+      "order_count": 389,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:39:44.937854226-05:00",
+      "open_positions": 0,
+      "orders": [
+        {
+          "symbol": "AAPL",
+          "qty": 18.4441,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873985-AAPL"
+        },
+        {
+          "symbol": "MSFT",
+          "qty": 10.4227,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873985-MSFT"
+        },
+        {
+          "symbol": "NVDA",
+          "qty": 26.9121,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873985-NVDA"
+        },
+        {
+          "symbol": "AMZN",
+          "qty": 21.6591,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873985-AMZN"
+        },
+        {
+          "symbol": "GOOGL",
+          "qty": 16.0159,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873985-GOOGL"
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "revision": 1,
+    "hypothesis": "A trend\u2011following strategy that trades on a 50\u2011day SMA crossing a 200\u2011day SMA, but only when recent 20\u2011day volatility is below its median, will capture sustained moves in large\u2011cap tech stocks while filtering out noisy periods. The rule is simple, uses only past data, and is expected to deliver an out\u2011of\u2011sample Sharpe ratio above 0.8 with low turnover.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"\n    Generate daily long/short positions for each ticker in df.\n\n    Parameters\n    ----------\n    df : pd.DataFrame\n        Daily adjusted\u2011close prices indexed by date, columns are tickers.\n\n    Returns\n    -------\n    pd.DataFrame\n        Same shape as df, values in {-1, 0, 1} representing short, flat, long.\n    \"\"\"\n    # Parameters\n    short_window = 50   # short\u2011term SMA\n    long_window = 200   # long\u2011term SMA\n    vol_window = 20     # window for volatility calculation\n    vol_percentile = 0.5  # median volatility threshold\n\n    # Daily returns\n    returns = df.pct_change()\n\n    # 20\u2011day rolling volatility (standard deviation of returns)\n    vol = returns.rolling(window=vol_window, min_periods=vol_window).std()\n    # Median volatility per ticker over the entire sample\n    vol_threshold = vol.quantile(vol_percentile, axis=0)\n\n    # 50\u2011day and 200\u2011day simple moving averages of prices\n    sma_short = df.rolling(window=short_window, min_periods=short_window).mean()\n    sma_long = df.rolling(window=long_window, min_periods=long_window).mean()\n\n    # Signal logic\n    # Long when short SMA > long SMA AND volatility below median\n    long_signal = (sma_short > sma_long) & (vol < vol_threshold)\n    # Short when short SMA < long SMA AND volatility below median\n    short_signal = (sma_short < sma_long) & (vol < vol_threshold)\n\n    # Convert boolean masks to positions\n    positions = pd.DataFrame(0, index=df.index, columns=df.columns, dtype=float)\n    positions[long_signal] = 1.0\n    positions[short_signal] = -1.0\n\n    # Fill initial NaNs with 0 (no position before enough data)\n    positions = positions.fillna(0)\n\n    return positions",
+    "provider": "llm",
+    "train": {
+      "sharpe": 0.9071,
+      "max_drawdown": -0.2143,
+      "turnover": 0.0377,
+      "trades": 159,
+      "total_return": 0.4225,
+      "days": 864,
+      "sortino": 0.975,
+      "win_rate": 0.5462,
+      "annual_volatility": 0.1214,
+      "var_95": -0.0123,
+      "alpha": 0.0728,
+      "beta": 0.137,
+      "information_ratio": -0.5737
+    },
+    "oos": {
+      "sharpe": 0.1852,
+      "max_drawdown": -0.1068,
+      "turnover": 0.0442,
+      "trades": 106,
+      "total_return": 0.0255,
+      "days": 502,
+      "sortino": 0.1694,
+      "win_rate": 0.5175,
+      "annual_volatility": 0.0904,
+      "var_95": -0.0094,
+      "alpha": -0.0387,
+      "beta": 0.1433,
+      "information_ratio": -1.6224
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [
+        "no explicit historical shift; review whether indicators only use past rows"
+      ],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8",
+        "out-of-sample Sharpe must retain at least half of in-sample Sharpe"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample Sharpe must retain at least half of in-sample Sharpe"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 0.0499,
+        "sortino": 0.0452,
+        "win_rate": 0.5367,
+        "annual_volatility": 0.0901,
+        "var_95": -0.0084,
+        "max_drawdown": -0.1212,
+        "turnover": 0.0473,
+        "trades": 259,
+        "total_return": 0.0008,
+        "days": 502
+      },
+      "order_count": 259,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:39:58.138061453-05:00",
+      "open_positions": 0,
+      "orders": [
+        {
+          "symbol": "AAPL",
+          "qty": 18.4441,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873998-AAPL"
+        },
+        {
+          "symbol": "MSFT",
+          "qty": 10.4227,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873998-MSFT"
+        },
+        {
+          "symbol": "NVDA",
+          "qty": 26.9121,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873998-NVDA"
+        },
+        {
+          "symbol": "AMZN",
+          "qty": 21.6591,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873998-AMZN"
+        },
+        {
+          "symbol": "GOOGL",
+          "qty": 16.0159,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796873998-GOOGL"
+        }
+      ]
+    }
+  },
+  {
+    "round": 4,
+    "revision": 1,
+    "hypothesis": "A hybrid trend\u2011mean\u2011reversion strategy that trades only in low\u2011volatility regimes. It goes long when the short\u2011term trend (20\u2011day SMA > 50\u2011day SMA) is bullish and the current return is below its 20\u2011day mean by more than 0.5 standard deviations (indicating a relative undervaluation). It goes short when the trend is bearish and the return is above its mean by more than 0.5 standard deviations (indicating relative overvaluation). Trades are filtered by a volatility gate: the 20\u2011day rolling volatility must be below its median value over the sample. This simple, parameter\u2011light rule reduces overfitting, keeps turnover low, and is expected to deliver a robust out\u2011of\u2011sample Sharpe >0.8 while retaining at least half of the in\u2011sample Sharpe.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"Generate daily long/short positions for a liquid US equity universe.\n\n    Parameters\n    ----------\n    df : pd.DataFrame\n        Daily adjusted\u2011close prices indexed by date with tickers as columns.\n\n    Returns\n    -------\n    pd.DataFrame\n        Same shape as ``df`` with positions in the set {-1, 0, 1}.\n    \"\"\"\n    # Daily returns\n    ret = df.pct_change()\n\n    # 20\u2011day rolling mean and std of returns for z\u2011score\n    ret_mean = ret.rolling(20, min_periods=20).mean()\n    ret_std = ret.rolling(20, min_periods=20).std()\n    zscore = (ret - ret_mean) / ret_std\n\n    # Trend indicators: 20\u2011day vs 50\u2011day SMA\n    sma20 = df.rolling(20, min_periods=20).mean()\n    sma50 = df.rolling(50, min_periods=50).mean()\n\n    # Volatility gate: 20\u2011day rolling std of returns\n    vol20 = ret.rolling(20, min_periods=20).std()\n    vol_median = vol20.median()\n    vol_gate = vol20 <= vol_median\n\n    # Long condition: bullish trend & mean\u2011reversion signal\n    long_cond = (sma20 > sma50) & (zscore < -0.5) & vol_gate\n\n    # Short condition: bearish trend & mean\u2011reversion signal\n    short_cond = (sma20 < sma50) & (zscore > 0.5) & vol_gate\n\n    # Build position matrix\n    pos = np.where(long_cond, 1, np.where(short_cond, -1, 0))\n    positions = pd.DataFrame(pos, index=df.index, columns=df.columns)\n\n    # Replace NaNs (from early periods) with flat positions\n    positions = positions.fillna(0)\n    return positions",
+    "provider": "llm",
+    "train": {
+      "sharpe": -0.3206,
+      "max_drawdown": -0.1971,
+      "turnover": 0.2241,
+      "trades": 964,
+      "total_return": -0.0882,
+      "days": 864,
+      "sortino": -0.3634,
+      "win_rate": 0.4715,
+      "annual_volatility": 0.0752,
+      "var_95": -0.0067,
+      "alpha": -0.0345,
+      "beta": 0.038,
+      "information_ratio": -0.9944
+    },
+    "oos": {
+      "sharpe": 0.4098,
+      "max_drawdown": -0.0911,
+      "turnover": 0.2016,
+      "trades": 503,
+      "total_return": 0.048,
+      "days": 502,
+      "sortino": 0.4929,
+      "win_rate": 0.5261,
+      "annual_volatility": 0.0621,
+      "var_95": -0.0054,
+      "alpha": 0.0043,
+      "beta": 0.0545,
+      "information_ratio": -1.4925
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [
+        "no explicit historical shift; review whether indicators only use past rows"
+      ],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": -0.881,
+        "sortino": -0.8731,
+        "win_rate": 0.3471,
+        "annual_volatility": 0.056,
+        "var_95": -0.0062,
+        "max_drawdown": -0.1151,
+        "turnover": 0.2022,
+        "trades": 314,
+        "total_return": -0.0964,
+        "days": 502
+      },
+      "order_count": 314,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:40:16.518646869-05:00",
+      "open_positions": 0,
+      "orders": []
+    }
+  },
+  {
+    "round": 5,
+    "revision": 1,
+    "hypothesis": "We hypothesize that a combined trend\u2011following and mean\u2011reversion strategy, applied only in low\u2011volatility regimes, will capture persistent moves in large\u2011cap tech stocks while filtering out noise. The rule goes long when the 20\u2011day rolling z\u2011score of daily returns is below \u20131, the 20\u2011day SMA is above the 50\u2011day SMA, and the recent 20\u2011day volatility is below its own rolling median; it goes short under the opposite conditions. This simple, parameter\u2011light logic uses only past data, keeps turnover low, and is expected to deliver an out\u2011of\u2011sample Sharpe ratio exceeding 0.8.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"Generate daily long/short/flat positions for each ticker.\n\n    Parameters\n    ----------\n    df : pd.DataFrame\n        Daily adjusted\u2011close prices indexed by date with tickers as columns.\n\n    Returns\n    -------\n    pd.DataFrame\n        Same shape as ``df`` containing positions in the range [-1, 1].\n    \"\"\"\n    # Daily returns shifted to avoid look\u2011ahead bias\n    ret = df.pct_change().shift(1)\n\n    # 20\u2011day rolling mean and standard deviation of returns\n    mean20 = ret.rolling(20, min_periods=1).mean()\n    std20 = ret.rolling(20, min_periods=1).std()\n    z = (ret - mean20) / std20\n\n    # Trend indicators: 20\u2011day vs 50\u2011day simple moving averages\n    sma20 = df.rolling(20, min_periods=1).mean()\n    sma50 = df.rolling(50, min_periods=1).mean()\n\n    # Volatility filter: 20\u2011day rolling volatility vs its rolling median\n    vol20 = ret.rolling(20, min_periods=1).std()\n    vol_median = vol20.rolling(252, min_periods=1).median()\n    vol_filter = vol20 <= vol_median\n\n    # Long condition: mean\u2011reversion + bullish trend + low volatility\n    long_cond = (z < -1) & (sma20 > sma50) & vol_filter\n\n    # Short condition: mean\u2011reversion + bearish trend + low volatility\n    short_cond = (z > 1) & (sma20 < sma50) & vol_filter\n\n    # Construct position matrix\n    pos = np.where(long_cond, 1.0, np.where(short_cond, -1.0, 0.0))\n    return pd.DataFrame(pos, index=df.index, columns=df.columns)\n",
+    "provider": "llm",
+    "train": {
+      "sharpe": 0.2998,
+      "max_drawdown": -0.1124,
+      "turnover": 0.1644,
+      "trades": 710,
+      "total_return": 0.0644,
+      "days": 864,
+      "sortino": 0.3218,
+      "win_rate": 0.524,
+      "annual_volatility": 0.0684,
+      "var_95": -0.0043,
+      "alpha": 0.0119,
+      "beta": 0.0316,
+      "information_ratio": -0.8441
+    },
+    "oos": {
+      "sharpe": 0.6289,
+      "max_drawdown": -0.0367,
+      "turnover": 0.1259,
+      "trades": 314,
+      "total_return": 0.0551,
+      "days": 502,
+      "sortino": 0.5728,
+      "win_rate": 0.5373,
+      "annual_volatility": 0.0444,
+      "var_95": -0.0036,
+      "alpha": 0.019,
+      "beta": 0.0229,
+      "information_ratio": -1.4576
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 1.2027,
+        "sortino": 1.2477,
+        "win_rate": 0.3628,
+        "annual_volatility": 0.0485,
+        "var_95": -0.0024,
+        "max_drawdown": -0.0239,
+        "turnover": 0.1261,
+        "trades": 215,
+        "total_return": 0.1207,
+        "days": 502
+      },
+      "order_count": 215,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:40:45.884967604-05:00",
+      "open_positions": 0,
+      "orders": []
+    }
+  }
+]

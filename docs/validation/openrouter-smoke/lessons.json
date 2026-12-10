@@ -1,0 +1,32 @@
+[
+  {
+    "at": "2026-12-10T03:06:35.375039+00:00",
+    "round": 1,
+    "metrics": {
+      "train": {
+        "sharpe": 0.0,
+        "max_drawdown": 0.0,
+        "turnover": 0.0,
+        "trades": 0,
+        "total_return": 0.0,
+        "days": 1763
+      },
+      "oos": {
+        "sharpe": 0.0,
+        "max_drawdown": 0.0,
+        "turnover": 0.0,
+        "trades": 0,
+        "total_return": 0.0,
+        "days": 1002
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "In-sample fit alone is not enough; prefer slower, diversified signals that retain performance out-of-sample.",
+    "metadata": {
+      "hypothesis": "Mean reversion with volatility filtering: stocks that deviate significantly from their short-term moving average tend to revert, but this effect is stronger when volatility is moderate. We go long oversold assets (price below 20-day MA by >1.5 std devs) and short overbought assets (price above 20-day MA by >1.5 std devs), but only when 20-day realized volatility is between 15% and 40% annualized to avoid whipsaws in extreme regimes. This should capture tactical reversions while avoiding regime-dependent failures.",
+      "revision": 1,
+      "provider": "llm",
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    }
+  }
+]

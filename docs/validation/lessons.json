@@ -1,0 +1,152 @@
+[
+  {
+    "at": "2026-12-10T03:03:51.156804+00:00",
+    "round": 1,
+    "metrics": {
+      "train": {
+        "sharpe": -1.4663,
+        "max_drawdown": -0.4733,
+        "turnover": 0.3923,
+        "trades": 18748,
+        "total_return": -0.4552,
+        "days": 1827
+      },
+      "oos": {
+        "sharpe": -1.7201,
+        "max_drawdown": -0.3409,
+        "turnover": 0.3864,
+        "trades": 10479,
+        "total_return": -0.3244,
+        "days": 1043
+      }
+    },
+    "verdict": "rejected",
+    "lesson": "Never validate or rank using future-shifted returns; all signals must be historical before the execution shift.",
+    "metadata": {
+      "hypothesis": "Weak short-horizon reversal baseline: yesterday's losers bounce and winners fade. Revision 3 tests a 5-day reversal horizon.",
+      "revision": 3,
+      "provider": "offline",
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample drawdown must stay above -20%"
+    }
+  },
+  {
+    "at": "2026-12-10T03:03:52.753294+00:00",
+    "round": 2,
+    "metrics": {
+      "train": {
+        "sharpe": 0.8079,
+        "max_drawdown": -0.1101,
+        "turnover": 0.2226,
+        "trades": 11043,
+        "total_return": 0.4034,
+        "days": 1827
+      },
+      "oos": {
+        "sharpe": 0.8815,
+        "max_drawdown": -0.1475,
+        "turnover": 0.2121,
+        "trades": 5986,
+        "total_return": 0.2277,
+        "days": 1043
+      }
+    },
+    "verdict": "approved",
+    "lesson": "Simple momentum/risk scaling survived revision better than fragile one-bar prediction; preserve low parameter count and explicit historical shifts.",
+    "metadata": {
+      "hypothesis": "Time-series momentum: assets with positive 15-day momentum outperform because trends persist.",
+      "revision": 0,
+      "provider": "offline",
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    }
+  },
+  {
+    "at": "2026-12-10T03:03:54.502804+00:00",
+    "round": 3,
+    "metrics": {
+      "train": {
+        "sharpe": 1.6333,
+        "max_drawdown": -0.089,
+        "turnover": 0.0339,
+        "trades": 21443,
+        "total_return": 0.7702,
+        "days": 1827
+      },
+      "oos": {
+        "sharpe": 1.6349,
+        "max_drawdown": -0.0505,
+        "turnover": 0.0332,
+        "trades": 11725,
+        "total_return": 0.3853,
+        "days": 1043
+      }
+    },
+    "verdict": "approved",
+    "lesson": "Simple momentum/risk scaling survived revision better than fragile one-bar prediction; preserve low parameter count and explicit historical shifts.",
+    "metadata": {
+      "hypothesis": "Dual moving-average momentum: fast trend above slow trend indicates persistent upside drift.",
+      "revision": 0,
+      "provider": "offline",
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    }
+  },
+  {
+    "at": "2026-12-10T03:03:56.325941+00:00",
+    "round": 4,
+    "metrics": {
+      "train": {
+        "sharpe": 1.529,
+        "max_drawdown": -0.0675,
+        "turnover": 0.0839,
+        "trades": 19337,
+        "total_return": 0.4892,
+        "days": 1827
+      },
+      "oos": {
+        "sharpe": 1.7055,
+        "max_drawdown": -0.0355,
+        "turnover": 0.0799,
+        "trades": 10670,
+        "total_return": 0.2807,
+        "days": 1043
+      }
+    },
+    "verdict": "approved",
+    "lesson": "Simple momentum/risk scaling survived revision better than fragile one-bar prediction; preserve low parameter count and explicit historical shifts.",
+    "metadata": {
+      "hypothesis": "Cross-sectional momentum: allocate toward the strongest 60-day performers and away from laggards.",
+      "revision": 0,
+      "provider": "offline",
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    }
+  },
+  {
+    "at": "2026-12-10T03:03:58.062247+00:00",
+    "round": 5,
+    "metrics": {
+      "train": {
+        "sharpe": 1.0174,
+        "max_drawdown": -0.1307,
+        "turnover": 0.1156,
+        "trades": 6213,
+        "total_return": 0.5667,
+        "days": 1827
+      },
+      "oos": {
+        "sharpe": 1.1982,
+        "max_drawdown": -0.0814,
+        "turnover": 0.1151,
+        "trades": 3549,
+        "total_return": 0.3292,
+        "days": 1043
+      }
+    },
+    "verdict": "approved",
+    "lesson": "Simple momentum/risk scaling survived revision better than fragile one-bar prediction; preserve low parameter count and explicit historical shifts.",
+    "metadata": {
+      "hypothesis": "Volatility-scaled blended momentum: combine medium and slow trend, sized down in unstable assets.",
+      "revision": 0,
+      "provider": "offline",
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    }
+  }
+]

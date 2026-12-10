@@ -1,0 +1,1207 @@
+[
+  {
+    "round": 1,
+    "revision": 0,
+    "hypothesis": "Naive directional predictor using next-day returns; intentionally included to validate critic catch.",
+    "code": "def signal(df):\n    future_ret = df.pct_change().shift(-1)\n    positions = future_ret.apply(np.sign)\n    return positions.fillna(0.0).clip(-1, 1)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": 87.8998,
+      "max_drawdown": 0.0,
+      "turnover": 0.997,
+      "trades": 18226,
+      "total_return": 80270671231.6116,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": 89.3104,
+      "max_drawdown": 0.0,
+      "turnover": 0.9892,
+      "trades": 10327,
+      "total_return": 1628412.9889,
+      "days": 1043
+    },
+    "critic": {
+      "ok": false,
+      "critical": [
+        "lookahead bias: negative shift references future rows"
+      ],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "lookahead bias: negative shift references future rows"
+      ],
+      "feedback": "lookahead bias: negative shift references future rows"
+    },
+    "error": null
+  },
+  {
+    "round": 1,
+    "revision": 1,
+    "hypothesis": "Weak short-horizon reversal baseline: yesterday's losers bounce and winners fade. Revision 1 tests a 2-day reversal horizon.",
+    "code": "def signal(df):\n    ret = df.pct_change(2)\n    raw = -ret.shift(1) / (df.pct_change().rolling(20).std().shift(1) + 1e-9)\n    return raw.clip(-1, 1).fillna(0.0)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": -2.0483,
+      "max_drawdown": -0.5584,
+      "turnover": 0.6093,
+      "trades": 27560,
+      "total_return": -0.5523,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": -2.4582,
+      "max_drawdown": -0.4152,
+      "turnover": 0.5939,
+      "trades": 15508,
+      "total_return": -0.4081,
+      "days": 1043
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8",
+        "out-of-sample drawdown must stay above -20%"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample drawdown must stay above -20%"
+    },
+    "error": null
+  },
+  {
+    "round": 1,
+    "revision": 2,
+    "hypothesis": "Weak short-horizon reversal baseline: yesterday's losers bounce and winners fade. Revision 2 tests a 3-day reversal horizon.",
+    "code": "def signal(df):\n    ret = df.pct_change(3)\n    raw = -ret.shift(1) / (df.pct_change().rolling(20).std().shift(1) + 1e-9)\n    return raw.clip(-1, 1).fillna(0.0)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": -1.8424,
+      "max_drawdown": -0.5137,
+      "turnover": 0.499,
+      "trades": 23624,
+      "total_return": -0.5137,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": -2.7369,
+      "max_drawdown": -0.4608,
+      "turnover": 0.4896,
+      "trades": 13115,
+      "total_return": -0.4489,
+      "days": 1043
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8",
+        "out-of-sample drawdown must stay above -20%"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample drawdown must stay above -20%"
+    },
+    "error": null
+  },
+  {
+    "round": 1,
+    "revision": 3,
+    "hypothesis": "Weak short-horizon reversal baseline: yesterday's losers bounce and winners fade. Revision 3 tests a 5-day reversal horizon.",
+    "code": "def signal(df):\n    ret = df.pct_change(5)\n    raw = -ret.shift(1) / (df.pct_change().rolling(20).std().shift(1) + 1e-9)\n    return raw.clip(-1, 1).fillna(0.0)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": -1.4663,
+      "max_drawdown": -0.4733,
+      "turnover": 0.3923,
+      "trades": 18748,
+      "total_return": -0.4552,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": -1.7201,
+      "max_drawdown": -0.3409,
+      "turnover": 0.3864,
+      "trades": 10479,
+      "total_return": -0.3244,
+      "days": 1043
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8",
+        "out-of-sample drawdown must stay above -20%"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample drawdown must stay above -20%"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": -1.7489,
+        "max_drawdown": -0.343,
+        "turnover": 0.3934,
+        "trades": 1021,
+        "total_return": -0.3296,
+        "days": 1043
+      },
+      "order_count": 1021,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:03:51.059328481-05:00",
+      "open_positions": 0,
+      "orders": [
+        {
+          "symbol": "AAPL",
+          "qty": 198.6058,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-AAPL"
+        },
+        {
+          "symbol": "MSFT",
+          "qty": 59.5116,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-MSFT"
+        },
+        {
+          "symbol": "NVDA",
+          "qty": 42.2478,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-NVDA"
+        },
+        {
+          "symbol": "AMZN",
+          "qty": 166.5107,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-AMZN"
+        },
+        {
+          "symbol": "GOOGL",
+          "qty": 37.2344,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-GOOGL"
+        },
+        {
+          "symbol": "META",
+          "qty": 224.4829,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-META"
+        },
+        {
+          "symbol": "AVGO",
+          "qty": 104.6235,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-AVGO"
+        },
+        {
+          "symbol": "JPM",
+          "qty": 121.1836,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-JPM"
+        },
+        {
+          "symbol": "XOM",
+          "qty": 5.2264,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-XOM"
+        },
+        {
+          "symbol": "UNH",
+          "qty": 52.5286,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-UNH"
+        },
+        {
+          "symbol": "LLY",
+          "qty": 14.8056,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-LLY"
+        },
+        {
+          "symbol": "COST",
+          "qty": 2.7064,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-COST"
+        },
+        {
+          "symbol": "HD",
+          "qty": 19.7697,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-HD"
+        },
+        {
+          "symbol": "PG",
+          "qty": 156.5813,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-PG"
+        },
+        {
+          "symbol": "NFLX",
+          "qty": 36.1763,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-NFLX"
+        },
+        {
+          "symbol": "MA",
+          "qty": 254.9254,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-MA"
+        },
+        {
+          "symbol": "V",
+          "qty": 8.0602,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-V"
+        },
+        {
+          "symbol": "AMD",
+          "qty": 17.0909,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-AMD"
+        },
+        {
+          "symbol": "CRM",
+          "qty": 25.1343,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-CRM"
+        },
+        {
+          "symbol": "KO",
+          "qty": 0.6308,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871831-KO"
+        }
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "revision": 0,
+    "hypothesis": "Time-series momentum: assets with positive 15-day momentum outperform because trends persist.",
+    "code": "def signal(df):\n    ret = df.pct_change()\n    mom = (df / df.shift(15) - 1).shift(1)\n    vol = ret.rolling(20).std().shift(1)\n    raw = mom / (vol + 1e-9)\n    return raw.clip(-1, 1).fillna(0.0)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": 0.8079,
+      "max_drawdown": -0.1101,
+      "turnover": 0.2226,
+      "trades": 11043,
+      "total_return": 0.4034,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": 0.8815,
+      "max_drawdown": -0.1475,
+      "turnover": 0.2121,
+      "trades": 5986,
+      "total_return": 0.2277,
+      "days": 1043
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": true,
+      "reasons": [],
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 0.54,
+        "max_drawdown": -0.171,
+        "turnover": 0.2222,
+        "trades": 1021,
+        "total_return": 0.1311,
+        "days": 1043
+      },
+      "order_count": 1021,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:03:52.65553529-05:00",
+      "open_positions": 0,
+      "orders": [
+        {
+          "symbol": "AAPL",
+          "qty": 198.6058,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-AAPL"
+        },
+        {
+          "symbol": "MSFT",
+          "qty": 59.5116,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-MSFT"
+        },
+        {
+          "symbol": "NVDA",
+          "qty": 42.2478,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-NVDA"
+        },
+        {
+          "symbol": "AMZN",
+          "qty": 166.5107,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-AMZN"
+        },
+        {
+          "symbol": "GOOGL",
+          "qty": 18.2604,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-GOOGL"
+        },
+        {
+          "symbol": "META",
+          "qty": 224.4829,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-META"
+        },
+        {
+          "symbol": "AVGO",
+          "qty": 86.0038,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-AVGO"
+        },
+        {
+          "symbol": "JPM",
+          "qty": 50.9944,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-JPM"
+        },
+        {
+          "symbol": "XOM",
+          "qty": 7.4798,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-XOM"
+        },
+        {
+          "symbol": "UNH",
+          "qty": 52.5286,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-UNH"
+        },
+        {
+          "symbol": "LLY",
+          "qty": 15.8955,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-LLY"
+        },
+        {
+          "symbol": "COST",
+          "qty": 12.7266,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-COST"
+        },
+        {
+          "symbol": "HD",
+          "qty": 19.7697,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-HD"
+        },
+        {
+          "symbol": "PG",
+          "qty": 52.6177,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-PG"
+        },
+        {
+          "symbol": "NFLX",
+          "qty": 12.5789,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-NFLX"
+        },
+        {
+          "symbol": "MA",
+          "qty": 179.1527,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-MA"
+        },
+        {
+          "symbol": "V",
+          "qty": 43.7943,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-V"
+        },
+        {
+          "symbol": "AMD",
+          "qty": 21.8099,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-AMD"
+        },
+        {
+          "symbol": "CRM",
+          "qty": 25.1343,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-CRM"
+        },
+        {
+          "symbol": "KO",
+          "qty": 318.6296,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871832-KO"
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "revision": 0,
+    "hypothesis": "Dual moving-average momentum: fast trend above slow trend indicates persistent upside drift.",
+    "code": "def signal(df):\n    fast = df.rolling(15).mean().shift(1)\n    slow = df.rolling(60).mean().shift(1)\n    spread = (fast - slow) / (slow + 1e-9)\n    raw = spread * 18\n    return raw.clip(-1, 1).fillna(0.0)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": 1.6333,
+      "max_drawdown": -0.089,
+      "turnover": 0.0339,
+      "trades": 21443,
+      "total_return": 0.7702,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": 1.6349,
+      "max_drawdown": -0.0505,
+      "turnover": 0.0332,
+      "trades": 11725,
+      "total_return": 0.3853,
+      "days": 1043
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": true,
+      "reasons": [],
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 1.5396,
+        "max_drawdown": -0.0515,
+        "turnover": 0.0391,
+        "trades": 982,
+        "total_return": 0.3586,
+        "days": 1043
+      },
+      "order_count": 982,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:03:54.40594389-05:00",
+      "open_positions": 0,
+      "orders": [
+        {
+          "symbol": "AAPL",
+          "qty": 198.6058,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-AAPL"
+        },
+        {
+          "symbol": "MSFT",
+          "qty": 32.8967,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-MSFT"
+        },
+        {
+          "symbol": "NVDA",
+          "qty": 42.2478,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-NVDA"
+        },
+        {
+          "symbol": "AMZN",
+          "qty": 166.5107,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-AMZN"
+        },
+        {
+          "symbol": "GOOGL",
+          "qty": 9.0232,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-GOOGL"
+        },
+        {
+          "symbol": "META",
+          "qty": 224.4829,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-META"
+        },
+        {
+          "symbol": "AVGO",
+          "qty": 165.7719,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-AVGO"
+        },
+        {
+          "symbol": "JPM",
+          "qty": 68.2632,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-JPM"
+        },
+        {
+          "symbol": "XOM",
+          "qty": 8.0037,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-XOM"
+        },
+        {
+          "symbol": "UNH",
+          "qty": 52.5286,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-UNH"
+        },
+        {
+          "symbol": "LLY",
+          "qty": 10.3512,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-LLY"
+        },
+        {
+          "symbol": "COST",
+          "qty": 3.274,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-COST"
+        },
+        {
+          "symbol": "HD",
+          "qty": 1.7125,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-HD"
+        },
+        {
+          "symbol": "PG",
+          "qty": 156.5813,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-PG"
+        },
+        {
+          "symbol": "NFLX",
+          "qty": 6.7682,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-NFLX"
+        },
+        {
+          "symbol": "MA",
+          "qty": 254.9254,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-MA"
+        },
+        {
+          "symbol": "V",
+          "qty": 14.6962,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-V"
+        },
+        {
+          "symbol": "AMD",
+          "qty": 21.8099,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-AMD"
+        },
+        {
+          "symbol": "CRM",
+          "qty": 5.0118,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-CRM"
+        },
+        {
+          "symbol": "KO",
+          "qty": 318.6296,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871834-KO"
+        }
+      ]
+    }
+  },
+  {
+    "round": 4,
+    "revision": 0,
+    "hypothesis": "Cross-sectional momentum: allocate toward the strongest 60-day performers and away from laggards.",
+    "code": "def signal(df):\n    mom = (df / df.shift(60) - 1).shift(1)\n    ranks = mom.rank(axis=1, pct=True) - 0.5\n    return (ranks * 2).clip(-1, 1).fillna(0.0)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": 1.529,
+      "max_drawdown": -0.0675,
+      "turnover": 0.0839,
+      "trades": 19337,
+      "total_return": 0.4892,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": 1.7055,
+      "max_drawdown": -0.0355,
+      "turnover": 0.0799,
+      "trades": 10670,
+      "total_return": 0.2807,
+      "days": 1043
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": true,
+      "reasons": [],
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 1.4601,
+        "max_drawdown": -0.0377,
+        "turnover": 0.0835,
+        "trades": 981,
+        "total_return": 0.2376,
+        "days": 1043
+      },
+      "order_count": 981,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:03:56.228800245-05:00",
+      "open_positions": 0,
+      "orders": [
+        {
+          "symbol": "AAPL",
+          "qty": 79.4423,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-AAPL"
+        },
+        {
+          "symbol": "MSFT",
+          "qty": 29.7558,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-MSFT"
+        },
+        {
+          "symbol": "NVDA",
+          "qty": 29.5734,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-NVDA"
+        },
+        {
+          "symbol": "AMZN",
+          "qty": 99.9064,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-AMZN"
+        },
+        {
+          "symbol": "META",
+          "qty": 89.7932,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-META"
+        },
+        {
+          "symbol": "AVGO",
+          "qty": 149.1947,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-AVGO"
+        },
+        {
+          "symbol": "JPM",
+          "qty": 12.1184,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-JPM"
+        },
+        {
+          "symbol": "XOM",
+          "qty": 8.3712,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-XOM"
+        },
+        {
+          "symbol": "UNH",
+          "qty": 47.2757,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-UNH"
+        },
+        {
+          "symbol": "LLY",
+          "qty": 7.9478,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-LLY"
+        },
+        {
+          "symbol": "COST",
+          "qty": 3.0432,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-COST"
+        },
+        {
+          "symbol": "HD",
+          "qty": 15.8157,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-HD"
+        },
+        {
+          "symbol": "PG",
+          "qty": 93.9488,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-PG"
+        },
+        {
+          "symbol": "NFLX",
+          "qty": 7.2353,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-NFLX"
+        },
+        {
+          "symbol": "MA",
+          "qty": 76.4776,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-MA"
+        },
+        {
+          "symbol": "V",
+          "qty": 13.1383,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-V"
+        },
+        {
+          "symbol": "AMD",
+          "qty": 21.8099,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-AMD"
+        },
+        {
+          "symbol": "CRM",
+          "qty": 2.5134,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-CRM"
+        },
+        {
+          "symbol": "KO",
+          "qty": 254.9037,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871836-KO"
+        }
+      ]
+    }
+  },
+  {
+    "round": 5,
+    "revision": 0,
+    "hypothesis": "Volatility-scaled blended momentum: combine medium and slow trend, sized down in unstable assets.",
+    "code": "def signal(df):\n    ret = df.pct_change()\n    mom20 = (df / df.shift(20) - 1).shift(1)\n    mom60 = (df / df.shift(60) - 1).shift(1)\n    vol = ret.rolling(30).std().shift(1)\n    raw = (0.65 * mom60 + 0.35 * mom20) / (vol + 1e-9)\n    return raw.clip(-1, 1).fillna(0.0)\n",
+    "provider": "offline",
+    "train": {
+      "sharpe": 1.0174,
+      "max_drawdown": -0.1307,
+      "turnover": 0.1156,
+      "trades": 6213,
+      "total_return": 0.5667,
+      "days": 1827
+    },
+    "oos": {
+      "sharpe": 1.1982,
+      "max_drawdown": -0.0814,
+      "turnover": 0.1151,
+      "trades": 3549,
+      "total_return": 0.3292,
+      "days": 1043
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": true,
+      "reasons": [],
+      "feedback": "Approved; preserve the core edge and simplify parameters."
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 1.0233,
+        "max_drawdown": -0.0735,
+        "turnover": 0.1264,
+        "trades": 981,
+        "total_return": 0.282,
+        "days": 1043
+      },
+      "order_count": 981,
+      "reject_count": 0,
+      "rejects": []
+    },
+    "alpaca": {
+      "ok": true,
+      "mode": "dry-run",
+      "account_status": "ACTIVE",
+      "equity": 100000.0,
+      "market_open": false,
+      "timestamp": "2026-12-09T22:03:57.964477363-05:00",
+      "open_positions": 0,
+      "orders": [
+        {
+          "symbol": "AAPL",
+          "qty": 198.6058,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-AAPL"
+        },
+        {
+          "symbol": "MSFT",
+          "qty": 59.5116,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-MSFT"
+        },
+        {
+          "symbol": "NVDA",
+          "qty": 42.2478,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-NVDA"
+        },
+        {
+          "symbol": "AMZN",
+          "qty": 166.5107,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-AMZN"
+        },
+        {
+          "symbol": "GOOGL",
+          "qty": 37.2344,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-GOOGL"
+        },
+        {
+          "symbol": "META",
+          "qty": 224.4829,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-META"
+        },
+        {
+          "symbol": "AVGO",
+          "qty": 165.7719,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-AVGO"
+        },
+        {
+          "symbol": "JPM",
+          "qty": 121.1836,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-JPM"
+        },
+        {
+          "symbol": "XOM",
+          "qty": 11.9589,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-XOM"
+        },
+        {
+          "symbol": "UNH",
+          "qty": 52.5286,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-UNH"
+        },
+        {
+          "symbol": "LLY",
+          "qty": 15.8955,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-LLY"
+        },
+        {
+          "symbol": "COST",
+          "qty": 15.216,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-COST"
+        },
+        {
+          "symbol": "HD",
+          "qty": 19.7697,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-HD"
+        },
+        {
+          "symbol": "PG",
+          "qty": 156.5813,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-PG"
+        },
+        {
+          "symbol": "NFLX",
+          "qty": 33.3897,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-NFLX"
+        },
+        {
+          "symbol": "MA",
+          "qty": 254.9254,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-MA"
+        },
+        {
+          "symbol": "V",
+          "qty": 43.7943,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-V"
+        },
+        {
+          "symbol": "AMD",
+          "qty": 21.8099,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-AMD"
+        },
+        {
+          "symbol": "CRM",
+          "qty": 10.998,
+          "side": "sell",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-CRM"
+        },
+        {
+          "symbol": "KO",
+          "qty": 318.6296,
+          "side": "buy",
+          "type": "market",
+          "time_in_force": "day",
+          "client_order_id": "qra-1796871838-KO"
+        }
+      ]
+    }
+  }
+]
