@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-improving quant research</title>
+<style>
+:root{--bg:#070707;--panel:#101211;--panel2:#151816;--line:#263027;--text:#f3f0e8;--muted:#a7a49a;--dim:#696d65;--green:#8cff98;--red:#ff6b66;--purple:#c9b8ff;--amber:#ffd37a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}button,input,select{font:inherit}body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+main{position:relative;max-width:1440px;margin:0 auto;padding:30px}h1{font-size:52px;line-height:.95;letter-spacing:-.05em;margin:12px 0 8px;font-weight:680}h2{font-size:18px;margin:0 0 14px}h3{font-size:13px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}.muted{color:var(--muted)}.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:26px}.top p{max-width:760px;color:var(--muted);font-size:15px;line-height:1.55;margin:8px 0 0}.badge{border:1px solid var(--line);border-radius:999px;color:var(--green);padding:7px 11px;font-size:12px;background:rgba(140,255,152,.05);white-space:nowrap}.layout{display:grid;grid-template-columns:360px 1fr;gap:22px}.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.22)}label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}input,select{width:100%;border:1px solid var(--line);background:#090a09;color:var(--text);border-radius:10px;padding:10px 11px;outline:none}input:focus,select:focus{border-color:var(--green)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--muted);font-size:13px}.check input{width:auto}button{width:100%;margin-top:18px;border:0;border-radius:12px;padding:13px 14px;background:var(--green);color:#061006;font-weight:750;cursor:pointer}button:disabled{opacity:.45;cursor:wait}.secondary{background:transparent;color:var(--green);border:1px solid var(--line)}
+.flow{padding:12px;overflow:auto}.flow svg{min-width:850px;width:100%;height:auto;display:block}.node{fill:#111512;stroke:#354134;stroke-width:1.2}.node.agent{stroke:#7d68b7}.node.det{stroke:#477a4a}.node.hot{stroke:var(--green);filter:drop-shadow(0 0 8px rgba(140,255,152,.28))}.ntext{fill:var(--text);font-size:14px;font-weight:700}.nsub{fill:var(--muted);font-size:11px}.metric{fill:#0b0d0b;stroke:#293129}.mtext{fill:var(--green);font-size:11px;font-family:"IBM Plex Mono",monospace}.edge{stroke:#607060;stroke-width:1.4;fill:none;marker-end:url(#arrow)}.edge.loop{stroke:var(--purple);stroke-dasharray:5 5}.status{display:flex;align-items:center;gap:10px;margin:0 0 16px}.dot{width:9px;height:9px;border-radius:99px;background:var(--dim)}.dot.running{background:var(--amber);box-shadow:0 0 12px var(--amber)}.dot.completed{background:var(--green);box-shadow:0 0 12px var(--green)}.dot.failed{background:var(--red);box-shadow:0 0 12px var(--red)}.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;margin-top:22px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:12px}.table th{text-align:left;color:var(--dim);font-weight:600;padding:9px;border-bottom:1px solid var(--line)}.table td{padding:9px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}.yes{color:var(--green)}.no{color:var(--red)}.lesson{border-left:2px solid var(--green);padding:8px 10px;margin:10px 0;color:var(--muted);font-size:12px;line-height:1.45}.lesson b{color:var(--text)}pre{white-space:pre-wrap;word-break:break-word;background:#090a09;border:1px solid var(--line);padding:12px;border-radius:12px;color:#c9cec6;font-size:11px;max-height:310px;overflow:auto}.empty{color:var(--dim);font-size:13px;padding:22px;text-align:center}.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.links a{color:var(--green);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 9px;font-size:11px}.small{font-size:12px;color:var(--muted);line-height:1.45}.canvas{width:100%;height:250px;background:#090a09;border:1px solid var(--line);border-radius:14px}
+@media(max-width:1000px){.layout,.grid{grid-template-columns:1fr}.top{display:block}h1{font-size:42px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <div class="mono muted" style="font-size:12px;letter-spacing:.18em">SELF-IMPROVING QUANT RESEARCH</div>
+      <h1>Ownership loop,<br>measured live.</h1>
+      <p>Generate a strategy, execute it in a restricted sandbox, audit the code, review the evidence, revise after rejection, write the lesson, and score the final candidate in a paper-trading environment.</p>
+    </div>
+    <div class="badge mono" id="health">API connecting</div>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <h2>Run the workflow</h2>
+      <div class="row">
+        <div><label>Rounds</label><input id="rounds" type="number" value="3" min="1" max="8"></div>
+        <div><label>Max revisions</label><input id="maxRevisions" type="number" value="2" min="0" max="4"></div>
+      </div>
+      <label>Tickers</label><input id="tickers" value="AAPL MSFT NVDA AMZN META">
+      <div class="row">
+        <div><label>Agent provider</label><select id="provider"><option value="offline">offline curriculum</option><option value="cauce">CAUCE / OpenRouter free</option><option value="openrouter">OpenRouter / Claude Haiku</option><option value="anthropic">Anthropic direct</option></select></div>
+        <div><label>Model</label><input id="model" value="openrouter/free"></div>
+      </div>
+      <div class="check"><input id="offline" type="checkbox" checked><span>offline deterministic curriculum + synthetic data</span></div>
+      <div class="check"><input id="incident" type="checkbox" checked><span>plant a lookahead incident in round 1</span></div>
+      <div class="check"><input id="alpaca" type="checkbox" checked><span>build Alpaca paper rebalance orders</span></div>
+      <div class="check"><input id="submit" type="checkbox"><span>submit orders to paper account</span></div>
+      <button id="run">Run research loop</button>
+      <button class="secondary" id="refresh">Refresh current run</button>
+      <p class="small" style="margin-top:14px">Offline mode is the reproducible harness. Uncheck it for cached real market data. Alpaca submission is off unless explicitly selected.</p>
+    </section>
+
+    <section class="card flow">
+      <h2>Observable workflow</h2>
+      <svg viewBox="0 0 940 360" role="img" aria-label="quant research ownership loop">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#607060"/></marker></defs>
+        <rect class="node agent" x="20" y="52" width="150" height="66" rx="16"/><text class="ntext" x="42" y="78">Research</text><text class="nsub" x="42" y="98">hypothesis + code</text>
+        <rect class="node det" x="225" y="52" width="170" height="66" rx="16"/><text class="ntext" x="248" y="78">Sandbox</text><text class="nsub" x="248" y="98">restricted signal(df)</text>
+        <rect class="node det" x="450" y="28" width="175" height="62" rx="16"/><text class="ntext" x="474" y="52">Backtest</text><text class="nsub" x="474" y="72">train / OOS metrics</text>
+        <rect class="node det" x="450" y="112" width="175" height="62" rx="16"/><text class="ntext" x="474" y="136">Paper broker</text><text class="nsub" x="474" y="156">fills, cost, rejects</text>
+        <rect class="node agent" x="680" y="52" width="150" height="66" rx="16"/><text class="ntext" x="704" y="78">Self-critic</text><text class="nsub" x="704" y="98">leakage + contract</text>
+        <rect class="node agent" x="680" y="214" width="150" height="66" rx="16"/><text class="ntext" x="704" y="240">Reviewer</text><text class="nsub" x="704" y="260">fixed approval bar</text>
+        <rect class="node det" x="450" y="214" width="175" height="66" rx="16"/><text class="ntext" x="474" y="240">Memory</text><text class="nsub" x="474" y="260">lesson per round</text>
+        <rect class="node hot" x="225" y="214" width="170" height="66" rx="16"/><text class="ntext" x="248" y="240">Next round</text><text class="nsub" x="248" y="260">new case, old lessons</text>
+        <path class="edge" d="M170 85 H225"/><path class="edge" d="M395 85 H450"/><path class="edge" d="M535 90 V112"/><path class="edge" d="M625 85 H680"/><path class="edge" d="M755 118 V214"/><path class="edge" d="M680 247 H625"/><path class="edge loop" d="M450 247 H395"/><path class="edge loop" d="M310 214 V118"/><path class="edge loop" d="M225 85 H170" opacity="0"/>
+        <rect class="metric" x="20" y="306" width="205" height="32" rx="9"/><text class="mtext" x="34" y="326">OOS Sharpe · max DD · return</text>
+        <rect class="metric" x="245" y="306" width="205" height="32" rx="9"/><text class="mtext" x="259" y="326">turnover · trades · revision</text>
+        <rect class="metric" x="470" y="306" width="205" height="32" rx="9"/><text class="mtext" x="484" y="326">paper Sharpe · orders · rejects</text>
+        <rect class="metric" x="695" y="306" width="205" height="32" rx="9"/><text class="mtext" x="709" y="326">verdict · feedback · lesson</text>
+      </svg>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:22px">
+    <div class="status"><span id="statusDot" class="dot"></span><h2 style="margin:0">Run evidence</h2><span id="statusText" class="muted mono" style="font-size:12px">no run selected</span></div>
+    <div id="summary" class="empty">Start a run to populate the leaderboard, memory, and paper-trading evidence.</div>
+    <div id="results" style="display:none">
+      <div class="grid">
+        <div class="card" style="box-shadow:none"><h3>Round improvement</h3><svg id="chart" class="canvas" viewBox="0 0 620 250"></svg><div class="links" id="artifacts"></div></div>
+        <div class="card" style="box-shadow:none"><h3>Lessons memory</h3><div id="lessons"></div></div>
+      </div>
+      <div class="grid" style="margin-top:22px">
+        <div class="card tablewrap" style="box-shadow:none"><h3>Leaderboard</h3><table class="table" id="leaderboard"></table></div>
+        <div class="card" style="box-shadow:none"><h3>Alpaca paper lane</h3><div id="alpacaPanel" class="small"></div><pre id="alpacaJson"></pre></div>
+      </div>
+      <div class="card" style="box-shadow:none;margin-top:22px"><h3>Final candidate details</h3><pre id="details"></pre></div>
+    </div>
+  </section>
+</main>
+<script>
+let currentJob=null, timer=null;
+const $=id=>document.getElementById(id);
+function tickers(){return $('tickers').value.split(/[\s,]+/).map(x=>x.trim().toUpperCase()).filter(Boolean)}
+function setHealth(ok,text){$('health').textContent=text;$('health').style.color=ok?'var(--green)':'var(--red)'}
+fetch('/health').then(r=>r.json()).then(()=>setHealth(true,'API online')).catch(()=>setHealth(false,'API offline'));
+fetch('/runs').then(r=>r.json()).then(d=>{if(!currentJob&&d.runs&&d.runs.length){currentJob=d.runs[0].id;render(d.runs[0]);if(d.runs[0].status==='running'||d.runs[0].status==='queued')watch()}}).catch(()=>{});
+function payload(){return{rounds:+$('rounds').value,max_revisions:+$('maxRevisions').value,tickers:tickers(),offline:$('offline').checked,demo_incident:$('incident').checked,provider:$('provider').value,model:$('model').value||null,alpaca_paper:$('alpaca').checked||$('submit').checked,alpaca_submit:$('submit').checked}}
+$('run').onclick=async()=>{$('run').disabled=true;try{const r=await fetch('/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload())});const j=await r.json();currentJob=j.id;render(j);watch()}finally{$('run').disabled=false}};
+$('refresh').onclick=()=>currentJob&&refresh();
+function watch(){clearInterval(timer);timer=setInterval(refresh,1800)}
+async function refresh(){if(!currentJob)return;const r=await fetch('/runs/'+currentJob);const j=await r.json();render(j);if(j.status==='completed'||j.status==='failed')clearInterval(timer)}
+function fmt(x,d=2){return x===null||x===undefined?'':Number(x).toFixed(d)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(j){
+ $('statusDot').className='dot '+j.status;$('statusText').textContent=j.status+' · '+j.id;
+ if(j.error){$('summary').style.display='block';$('summary').textContent=j.error;$('results').style.display='none';return}
+ if(!j.rounds||!j.rounds.length){$('summary').style.display='block';$('summary').textContent='Workflow is running. Candidate evidence will appear when the run completes.';$('results').style.display='none';return}
+ $('summary').style.display='none';$('results').style.display='block';drawChart(j.rounds);drawTable(j.rounds);drawLessons(j.lessons||[]);drawArtifacts(j.artifacts||{});drawAlpaca(j.rounds);drawDetails(j.rounds[j.rounds.length-1]);
+}
+function drawChart(rounds){
+ const svg=$('chart');svg.innerHTML='';const w=620,h=250,pad=34;const vals=rounds.map(r=>r.oos?.sharpe??0);const min=Math.min(-.2,...vals),max=Math.max(1,...vals,.8);const y=v=>h-pad-((v-min)/(max-min))*(h-2*pad);const x=i=>pad+18+i*((w-2*pad-36)/Math.max(rounds.length-1,1));
+ svg.innerHTML=`<line x1="${pad}" y1="${y(.8)}" x2="${w-pad}" y2="${y(.8)}" stroke="#666" stroke-dasharray="5 5"/><text x="${w-pad-88}" y="${y(.8)-7}" fill="#888" font-size="11">approval 0.8</text>`;
+ rounds.forEach((r,i)=>{const v=r.oos?.sharpe??0,bh=Math.abs(y(v)-y(0));const bar=document.createElementNS('http://www.w3.org/2000/svg','rect');bar.setAttribute('x',x(i)-18);bar.setAttribute('y',Math.min(y(v),y(0)));bar.setAttribute('width',36);bar.setAttribute('height',Math.max(bh,2));bar.setAttribute('rx',5);bar.setAttribute('fill',r.approved?'#18794e':'#a33b35');svg.appendChild(bar);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x(i));t.setAttribute('y',h-10);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#a7a49a');t.setAttribute('font-size','11');t.textContent='R'+r.round;svg.appendChild(t);const val=document.createElementNS('http://www.w3.org/2000/svg','text');val.setAttribute('x',x(i));val.setAttribute('y',Math.min(y(v),y(0))-7);val.setAttribute('text-anchor','middle');val.setAttribute('fill','#f3f0e8');val.setAttribute('font-size','11');val.textContent=fmt(v);svg.appendChild(val)});
+}
+function drawTable(rounds){
+ const rows=rounds.map(r=>`<tr><td>${r.round}</td><td>${r.revision}</td><td class="${r.approved?'yes':'no'}">${r.approved?'approved':'rejected'}</td><td>${fmt(r.train?.sharpe)}</td><td>${fmt(r.oos?.sharpe)}</td><td>${fmt(r.oos?.max_drawdown)}</td><td>${fmt(r.paper?.metrics?.sharpe)}</td><td>${fmt(r.paper?.metrics?.total_return)}</td><td>${r.paper?.order_count??''}</td><td>${esc((r.hypothesis||'').slice(0,110))}</td></tr>`).join('');
+ $('leaderboard').innerHTML=`<thead><tr><th>R</th><th>rev</th><th>status</th><th>train</th><th>OOS</th><th>max DD</th><th>paper</th><th>p-ret</th><th>orders</th><th>hypothesis</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function drawLessons(lessons){$('lessons').innerHTML=lessons.length?lessons.map(x=>`<div class="lesson"><b>Round ${esc(x.round)} · ${esc(x.verdict)}</b><br>${esc(x.lesson)}</div>`).join(''):'<div class="empty">No lessons yet</div>'}
+function drawArtifacts(a){$('artifacts').innerHTML=Object.entries(a).map(([k,v])=>`<a href="${v}" target="_blank">${k}</a>`).join('')}
+function drawAlpaca(rounds){const last=[...rounds].reverse().find(r=>r.alpaca);if(!last||!last.alpaca){$('alpacaPanel').textContent='Alpaca was not enabled for this run.';$('alpacaJson').textContent='';return}$('alpacaPanel').innerHTML=`mode <b>${esc(last.alpaca.mode)}</b> · account <b>${esc(last.alpaca.account_status)}</b> · equity <b>${fmt(last.alpaca.equity,0)}</b> · market open <b>${esc(last.alpaca.market_open)}</b>`;$('alpacaJson').textContent=JSON.stringify(last.alpaca,null,2)}
+function drawDetails(r){$('details').textContent=JSON.stringify({round:r.round,revision:r.revision,hypothesis:r.hypothesis,critic:r.critic,review:r.review,paper:r.paper},null,2)}
+</script>
+</body>
+</html>

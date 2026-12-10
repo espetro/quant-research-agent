@@ -1,0 +1,93 @@
+[
+  {
+    "round": 1,
+    "revision": 0,
+    "hypothesis": "Mean reversion on short-term momentum divergence. Stocks that have outperformed significantly over 5 days tend to revert, while underperformers tend to bounce. We use normalized returns relative to the universe average to identify relative strength extremes, then fade them with a 1-day lag. This captures the tendency of mega-cap tech stocks to oscillate around their trend.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df):\n    # Calculate 5-day returns\n    returns_5d = df.pct_change(5)\n    \n    # Calculate universe average return (cross-sectional mean)\n    universe_avg = returns_5d.mean(axis=1)\n    \n    # Normalize each stock's return relative to universe average\n    # Positive values = outperformer, negative = underperformer\n    relative_strength = returns_5d.sub(universe_avg, axis=0)\n    \n    # Standardize relative strength across the universe (z-score)\n    # This makes the signal comparable across different market regimes\n    z_scores = relative_strength.sub(relative_strength.mean(axis=1), axis=0).div(\n        relative_strength.std(axis=1) + 1e-8, axis=0\n    )\n    \n    # Mean reversion signal: fade the extremes\n    # Short (position -1) stocks with high z-scores (recent outperformers)\n    # Long (position +1) stocks with low z-scores (recent underperformers)\n    signal_raw = -np.sign(z_scores)\n    \n    # Apply threshold to avoid noise: only take positions when z-score > 0.5 in magnitude\n    threshold = 0.5\n    signal_final = signal_raw.copy()\n    signal_final[np.abs(z_scores) < threshold] = 0\n    \n    # Shift by 1 day to avoid look-ahead bias (backtester will shift again)\n    signal_final = signal_final.shift(1)\n    \n    # Fill NaN with 0 (no position)\n    signal_final = signal_final.fillna(0)\n    \n    # Clip to [-1, 1] range\n    signal_final = signal_final.clip(-1, 1)\n    \n    return signal_final",
+    "provider": "llm",
+    "train": {
+      "sharpe": -0.5195,
+      "max_drawdown": -0.3343,
+      "turnover": 0.3699,
+      "trades": 2957,
+      "total_return": -0.3022,
+      "days": 1763
+    },
+    "oos": {
+      "sharpe": -0.2956,
+      "max_drawdown": -0.263,
+      "turnover": 0.3591,
+      "trades": 1640,
+      "total_return": -0.1545,
+      "days": 1002
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8",
+        "out-of-sample drawdown must stay above -20%"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8; out-of-sample drawdown must stay above -20%"
+    },
+    "error": null
+  },
+  {
+    "round": 1,
+    "revision": 1,
+    "hypothesis": "Mean reversion with volatility filtering: stocks that deviate significantly from their short-term moving average tend to revert, but this effect is stronger when volatility is moderate. We go long oversold assets (price below 20-day MA by >1.5 std devs) and short overbought assets (price above 20-day MA by >1.5 std devs), but only when 20-day realized volatility is between 15% and 40% annualized to avoid whipsaws in extreme regimes. This should capture tactical reversions while avoiding regime-dependent failures.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndef signal(df):\n    # Parameters\n    ma_period = 20\n    vol_period = 20\n    z_threshold = 1.5\n    vol_min = 0.15 / np.sqrt(252)  # 15% annualized\n    vol_max = 0.40 / np.sqrt(252)  # 40% annualized\n    \n    # Calculate 20-day moving average\n    ma = df.rolling(window=ma_period).mean()\n    \n    # Calculate daily returns\n    returns = df.pct_change()\n    \n    # Calculate 20-day realized volatility (annualized)\n    realized_vol = returns.rolling(window=vol_period).std() * np.sqrt(252)\n    \n    # Calculate deviation from MA in terms of standard deviations\n    price_std = df.rolling(window=vol_period).std()\n    deviation = (df - ma) / price_std\n    \n    # Initialize signal\n    positions = pd.DataFrame(0.0, index=df.index, columns=df.columns)\n    \n    # Apply mean reversion logic with volatility filter\n    # Long when oversold and vol in range\n    long_condition = (deviation < -z_threshold) & \\\n                     (realized_vol >= vol_min) & \\\n                     (realized_vol <= vol_max)\n    positions[long_condition] = 1.0\n    \n    # Short when overbought and vol in range\n    short_condition = (deviation > z_threshold) & \\\n                      (realized_vol >= vol_min) & \\\n                      (realized_vol <= vol_max)\n    positions[short_condition] = -1.0\n    \n    # Neutral when vol is out of range or no signal\n    positions[(realized_vol < vol_min) | (realized_vol > vol_max)] = 0.0\n    \n    return positions",
+    "provider": "llm",
+    "train": {
+      "sharpe": 0.0,
+      "max_drawdown": 0.0,
+      "turnover": 0.0,
+      "trades": 0,
+      "total_return": 0.0,
+      "days": 1763
+    },
+    "oos": {
+      "sharpe": 0.0,
+      "max_drawdown": 0.0,
+      "turnover": 0.0,
+      "trades": 0,
+      "total_return": 0.0,
+      "days": 1002
+    },
+    "critic": {
+      "ok": true,
+      "critical": [],
+      "warnings": [
+        "no explicit historical shift; review whether indicators only use past rows",
+        "very low trade count; train metrics may be unreliable"
+      ],
+      "notes": []
+    },
+    "review": {
+      "approved": false,
+      "reasons": [
+        "out-of-sample Sharpe must exceed 0.8"
+      ],
+      "feedback": "out-of-sample Sharpe must exceed 0.8"
+    },
+    "error": null,
+    "paper": {
+      "metrics": {
+        "sharpe": 0.0,
+        "max_drawdown": 0.0,
+        "turnover": 0.0,
+        "trades": 0,
+        "total_return": 0.0,
+        "days": 1002
+      },
+      "order_count": 0,
+      "reject_count": 0,
+      "rejects": []
+    }
+  }
+]

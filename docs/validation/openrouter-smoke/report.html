@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Quant research agent report</title>
+<style>
+body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;margin:40px;color:#111827;max-width:1180px}
+h1{font-size:34px;letter-spacing:-.03em} h2{margin-top:32px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{color:#667085;font-weight:600}img{max-width:760px;width:100%;border:1px solid #e5e7eb;border-radius:12px}
+li{margin:8px 0}li span{color:#667085}.meta{color:#667085}
+</style></head><body>
+<h1>Self-improving quant research report</h1>
+<p class="meta">Data source: cache; provider: openrouter; train ends 2021-12-31.</p>
+<h2>Round vs out-of-sample Sharpe</h2>
+<img src="round_sharpe.png" alt="Round versus out-of-sample Sharpe">
+<h2>Leaderboard</h2>
+<table><thead><tr><th>Round</th><th>Revision</th><th>Status</th><th>Train Sharpe</th><th>OOS Sharpe</th><th>OOS max DD</th><th>OOS return</th><th>Paper Sharpe</th><th>Paper return</th><th>Hypothesis</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>rejected</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>Mean reversion with volatility filtering: stocks that deviate significantly from their short-term moving average tend to revert, but this effect is stronger when volatility is moderate. We go long oversold assets (price below 20-day MA by &gt;1.5 std devs) and short overbought assets (price above 20-day MA by &gt;1.5 std devs), but only when 20-day realized volatility is between 15% and 40% annualized to avoid whipsaws in extreme regimes. This should capture tactical reversions while avoiding regime-dependent failures.</td></tr></tbody></table>
+<h2>Lessons memory</h2><ol><li><strong>Round 1:</strong> In-sample fit alone is not enough; prefer slower, diversified signals that retain performance out-of-sample. <span>rejected</span></li></ol>
+</body></html>
