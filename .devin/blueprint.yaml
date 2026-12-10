@@ -1,0 +1,21 @@
+# https://docs.devin.ai/onboard-devin/environment-yaml
+# Commands run from the repo root.
+initialize: |
+  # No one-time system setup is required beyond the default Python image.
+maintenance: |
+  test -x .venv/bin/python || python3 -m venv .venv
+  .venv/bin/pip install -e '.[api,dev]'
+knowledge:
+  - name: lint
+    contents: |
+      .venv/bin/ruff check src scripts tests
+  - name: test
+    contents: |
+      .venv/bin/pytest -q
+  - name: run-app
+    contents: |
+      .venv/bin/uvicorn quant_research_agent.api:app --host 0.0.0.0 --port 8000
+  - name: notes
+    contents: |
+      Use python3 -m venv rather than uv venv on this repo.
+      Alpaca market data and paper dry-runs require ALPACA_API_KEY_ID and ALPACA_API_KEY_SECRET in the environment; never submit orders unless explicitly requested.
